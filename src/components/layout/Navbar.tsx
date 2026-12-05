@@ -35,8 +35,10 @@ function CtaButton({ cta, className }: { cta?: NavbarCta; className?: string }) 
   );
 }
 
-/** Sem `cta`, o botão do cabeçalho é o WhatsApp padrão do site. */
-export function Navbar({ cta }: { cta?: NavbarCta } = {}) {
+type NavLink = { label: string; href: string };
+
+/** Sem `cta`, o botão do cabeçalho é o WhatsApp padrão do site; sem `links`, o menu é o do site. */
+export function Navbar({ cta, links = site.nav }: { cta?: NavbarCta; links?: readonly NavLink[] } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -77,7 +79,7 @@ export function Navbar({ cta }: { cta?: NavbarCta } = {}) {
           aria-label="Principal"
           className="hidden items-center gap-8 md:flex md:justify-self-center"
         >
-          {site.nav.map((item) => (
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -106,7 +108,7 @@ export function Navbar({ cta }: { cta?: NavbarCta } = {}) {
       {open ? (
         <div className="border-t border-white/5 bg-bg/95 backdrop-blur md:hidden">
           <div className="container-page flex flex-col gap-4 py-5">
-            {site.nav.map((item) => (
+            {links.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
