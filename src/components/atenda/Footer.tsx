@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ConsentReopen } from "@/components/layout/Consent";
 import { atenda } from "@/content/atenda";
 import { site } from "@/content/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -32,6 +33,7 @@ export function AtendaFooter() {
             <li>
               <ExtLink href={site.instagram}>{f.links.instagram}</ExtLink>
             </li>
+            <ConsentReopen />
           </ul>
         </div>
         <div className="cp">

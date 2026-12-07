@@ -6,8 +6,8 @@ export const site = {
   longName: "O Bom Sobrinho",
   tagline: "Operação inteligente · O trabalho repetitivo no automático",
   url:
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://obomsobrinho.com.br",
-  instagram: "https://instagram.com/obomsobrinho",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.obomsobrinho.com.br",
+  instagram: "https://www.instagram.com/obomsobrinho",
   // Label curto do CTA premium (navbar, FAB) — a versão longa fica no Hero/FinalCTA.
   ctaShort: "Diagnóstico gratuito",
   /** Rótulos dos canais nos rodapés. */

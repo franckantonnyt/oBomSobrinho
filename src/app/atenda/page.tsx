@@ -1,5 +1,7 @@
-import type { Metadata } from "next";
 import { atenda } from "@/content/atenda";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { faqPageJsonLd, softwareApplicationJsonLd } from "@/lib/jsonLd";
+import { pageMetadata } from "@/lib/seo";
 import { Navbar } from "@/components/layout/Navbar";
 import { PageShell } from "@/components/layout/PageShell";
 import { Hero } from "@/components/atenda/Hero";
@@ -14,12 +16,12 @@ import { AtendaFooter } from "@/components/atenda/Footer";
 import { SectionHead } from "@/components/atenda/Reveal";
 import "./atenda.css";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: atenda.meta.title,
+  socialTitle: atenda.meta.title,
   description: atenda.meta.description,
-  alternates: { canonical: "/atenda" },
-  openGraph: { title: atenda.meta.title, description: atenda.meta.description, url: "/atenda" },
-};
+  path: "/atenda",
+});
 
 export default function AtendaPage() {
   const { call, teach, bento, plans, faq } = atenda;
@@ -66,6 +68,8 @@ export default function AtendaPage() {
         <Bridge />
       </main>
       <AtendaFooter />
+      <JsonLd data={softwareApplicationJsonLd()} />
+      <JsonLd data={faqPageJsonLd(faq.items)} />
     </PageShell>
   );
 }

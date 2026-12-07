@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ConsentReopen } from "@/components/layout/Consent";
 import { Ico } from "@/components/ui/Ico";
 import { WordmarkParticles } from "@/components/visuals/WordmarkParticles";
 import { site } from "@/content/site";
@@ -42,6 +43,7 @@ export function Footer() {
                 {site.channels.instagram}
               </a>
             </li>
+            <ConsentReopen />
           </ul>
         </div>
         <p className="cp">

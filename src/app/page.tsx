@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/ui/JsonLd";
 import { Navbar } from "@/components/layout/Navbar";
 import { PageShell } from "@/components/layout/PageShell";
 import { Footer } from "@/components/layout/Footer";
@@ -12,7 +13,18 @@ import { OperationFlow } from "@/components/sections/OperationFlow";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Faq } from "@/components/sections/Faq";
 import { FinalCta } from "@/components/sections/FinalCta";
+import { faq } from "@/content/faq";
+import { seo } from "@/content/seo";
+import { faqPageJsonLd, professionalServiceJsonLd } from "@/lib/jsonLd";
+import { pageMetadata } from "@/lib/seo";
 import "./home.css";
+
+export const metadata = pageMetadata({
+  title: { absolute: seo.home.title },
+  socialTitle: seo.home.title,
+  description: seo.home.description,
+  path: "/",
+});
 
 export default function HomePage() {
   return (
@@ -32,6 +44,8 @@ export default function HomePage() {
         <FinalCta />
       </main>
       <Footer />
+      <JsonLd data={professionalServiceJsonLd()} />
+      <JsonLd data={faqPageJsonLd(faq.items)} />
     </PageShell>
   );
 }

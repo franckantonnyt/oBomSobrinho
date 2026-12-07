@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Manrope, JetBrains_Mono } from "next/font/google";
+import { Consent } from "@/components/layout/Consent";
+import { seo } from "@/content/seo";
 import { site } from "@/content/site";
 import "./globals.css";
+import "./consent.css";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -22,82 +25,22 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+/** Site-wide defaults. Canonical, Open Graph and Twitter are set per page (see `lib/seo.ts`). */
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "OBS: Sistemas sob Medida e Automação para Pequenas Empresas",
+    default: seo.home.title,
     template: "%s · OBS",
   },
-  description:
-    "Sistemas sob medida, automações, sites e lojas virtuais ligados à sua operação, para pequenas e médias empresas. Diagnóstico gratuito pelo WhatsApp.",
+  description: seo.home.description,
   applicationName: site.longName,
-  keywords: [
-    "sistema sob medida",
-    "desenvolvimento de sistemas",
-    "automação de processos",
-    "automação empresarial",
-    "site para clínica",
-    "sistema para consultório",
-    "automação para advogado",
-    "integração de sistemas",
-    "site e loja virtual",
-    "e-commerce sob medida",
-    "IA para pequenas empresas",
-  ],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    url: site.url,
-    siteName: site.longName,
-    title: "OBS: Sistemas sob Medida e Automação para Pequenas Empresas",
-    description:
-      "Sistemas sob medida, automações, sites e lojas virtuais ligados à sua operação, para pequenas e médias empresas. Diagnóstico gratuito pelo WhatsApp.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "OBS: Sistemas com IA e Automação",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "OBS: Sistemas sob Medida e Automação para Pequenas Empresas",
-    description:
-      "Sistemas sob medida, automações, sites e lojas virtuais ligados à sua operação, para pequenas e médias empresas. Diagnóstico gratuito pelo WhatsApp.",
-    images: ["/og-image.png"],
-  },
   robots: { index: true, follow: true },
-  icons: { icon: "/logos/logo-o-bom-sobrinho.png" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0a0a0f",
   width: "device-width",
   initialScale: 1,
-};
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: site.longName,
-  alternateName: site.name,
-  url: site.url,
-  logo: `${site.url}/logos/logo-o-bom-sobrinho.png`,
-  sameAs: [site.instagram],
-  description:
-    "Agência de desenvolvimento de sistemas sob medida, automações, sites e e-commerces.",
-  areaServed: "BR",
-  contactPoint: [
-    {
-      "@type": "ContactPoint",
-      contactType: "customer support",
-      availableLanguage: ["Portuguese"],
-      url: site.url,
-    },
-  ],
 };
 
 export default function RootLayout({
@@ -112,12 +55,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-bg text-fg antialiased">
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
-          }}
-        />
+        <Consent />
       </body>
     </html>
   );
