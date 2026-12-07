@@ -8,6 +8,8 @@ export const site = {
   url:
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.obomsobrinho.com.br",
   instagram: "https://www.instagram.com/obomsobrinho",
+  /** Política de privacidade (copy em `content/privacidade.ts`). */
+  privacyPath: "/privacidade",
   // Label curto do CTA premium (navbar, FAB) — a versão longa fica no Hero/FinalCTA.
   ctaShort: "Diagnóstico gratuito",
   /** Rótulos dos canais nos rodapés. */

@@ -1,0 +1,24 @@
+/* /privacidade: plain reading layout, nested in .obs (the page uses the home scope, so the footer and background match). */
+.obs{
+  .legal{padding:132px 0 96px}
+  .legal .doc{max-width:720px;margin:0 auto}
+  .legal .kick{margin-bottom:18px}
+  .legal h1{margin:0;font:700 clamp(34px,6vw,56px)/1.05 var(--display);letter-spacing:-.03em;text-wrap:balance}
+  .legal .upd{margin:14px 0 0;font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .legal .lead{margin:28px 0 0;font-size:18px;line-height:1.65;color:var(--ink)}
+  .legal section{margin-top:44px;padding-top:30px;border-top:1px solid var(--line);scroll-margin-top:96px}
+  .legal h2{margin:0 0 14px;font:700 clamp(21px,3.2vw,26px)/1.2 var(--display);letter-spacing:-.02em}
+  .legal p{margin:0 0 14px;font-size:16.5px;line-height:1.7;color:var(--muted);overflow-wrap:anywhere}
+  .legal ul{margin:0 0 14px;padding:0 0 0 1.2em;list-style:disc;color:var(--muted);font-size:16.5px;line-height:1.7}
+  .legal li{margin:0 0 8px;padding-left:4px;overflow-wrap:anywhere}
+  .legal li::marker{color:var(--acc)}
+  .legal .lk{display:flex;flex-wrap:wrap;gap:8px 20px;font-weight:600}
+  .legal a{color:#e9dcff;text-decoration:underline;text-decoration-color:rgba(168,85,247,.6);text-underline-offset:3px;transition:color .25s}
+  .legal a:hover{color:#fff}
+  @media (max-width:900px){
+    .legal{padding:108px 0 72px}
+    .legal .lead{font-size:17px}
+    .legal section{margin-top:34px;padding-top:24px}
+    .legal p,.legal ul{font-size:16px}
+  }
+}

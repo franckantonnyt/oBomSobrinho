@@ -2,6 +2,8 @@
 .consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;max-width:440px;padding:12px 14px 14px;border-radius:18px;background:color-mix(in srgb,var(--color-surface) 94%,transparent);border:1px solid var(--color-border-strong);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--color-fg);font-family:var(--font-manrope),ui-sans-serif,system-ui,sans-serif;animation:consent-in .5s cubic-bezier(.22,1,.36,1) both}
 .consent-title{display:none;margin:0 0 4px;font:700 16px/1.25 var(--font-space-grotesk),var(--font-manrope),sans-serif;letter-spacing:-.01em}
 .consent-text{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--color-fg-muted)}
+.consent-text a{color:var(--color-fg);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--color-accent) 70%,transparent);text-underline-offset:3px;white-space:nowrap}
+.consent-text a:hover{text-decoration-color:var(--color-accent)}
 .consent-actions{display:flex;gap:10px}
 .consent-btn{flex:1;cursor:pointer;border-radius:999px;padding:9px 14px;font:700 14px/1.2 var(--font-manrope),ui-sans-serif,system-ui,sans-serif;transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s,border-color .25s,box-shadow .25s}
 .consent-btn:hover{transform:translateY(-2px)}

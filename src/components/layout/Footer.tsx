@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ConsentReopen } from "@/components/layout/ConsentReopen";
 import { Ico } from "@/components/ui/Ico";
 import { WordmarkParticles } from "@/components/visuals/WordmarkParticles";
+import { privacidade } from "@/content/privacidade";
 import { site } from "@/content/site";
 import { buildWhatsAppUrl, getContactEmail } from "@/lib/whatsapp";
 
@@ -42,6 +43,9 @@ export function Footer() {
                 <Ico name="ig" />
                 {site.channels.instagram}
               </a>
+            </li>
+            <li>
+              <Link href={site.privacyPath}>{privacidade.footerLabel}</Link>
             </li>
             <ConsentReopen />
           </ul>

@@ -108,7 +108,7 @@
   .foot .top{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
   .foot img{height:44px;width:auto;display:block;transition:filter .5s,transform .5s}
   .foot a.lg:hover img{filter:drop-shadow(0 0 18px rgba(168,85,247,.55));transform:scale(1.05)}
-  .foot ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;font-size:14px}
+  .foot ul{display:flex;flex-wrap:wrap;gap:12px 22px;list-style:none;margin:0;padding:0;font-size:14px}
   .foot ul a{display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
   .foot ul a:hover{color:#fff}
   .foot ul .ico{width:16px;height:16px}

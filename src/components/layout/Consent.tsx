@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { consent } from "@/content/consent";
@@ -127,7 +128,10 @@ export function Consent() {
       {open ? (
         <div ref={boxRef} className="consent" role="region" aria-label={consent.ariaLabel}>
           <p className="consent-title">{consent.title}</p>
-          <p className="consent-text">{consent.text}</p>
+          <p className="consent-text">
+            {consent.text}{" "}
+            <Link href={consent.policyHref}>{consent.policyLabel}</Link>.
+          </p>
           <div className="consent-actions">
             <button type="button" className="consent-btn consent-yes" onClick={() => decide("granted")}>
               {consent.accept}
