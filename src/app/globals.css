@@ -364,26 +364,6 @@
   animation-play-state: paused;
 }
 
-/* === Mesh background — slow drift breathing === */
-@keyframes mesh-drift {
-  0%, 100% {
-    transform: translate(0, 0) scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translate(2%, -1.5%) scale(1.04);
-    opacity: 0.92;
-  }
-}
-
-.mesh-orb-a {
-  animation: mesh-drift 14s ease-in-out infinite;
-}
-
-.mesh-orb-b {
-  animation: mesh-drift 18s ease-in-out infinite reverse;
-}
-
 /* === Orb breathe (FinalCTA) === */
 @keyframes orb-breathe {
   0%, 100% {
@@ -532,34 +512,6 @@
   animation: sticky-breath 3.2s ease-in-out infinite;
 }
 
-/* === Scroll-driven parallax for decorative orbs === */
-@keyframes parallax-up {
-  to { transform: translateY(-80px); }
-}
-
-@keyframes parallax-down {
-  to { transform: translateY(60px); }
-}
-
-@supports (animation-timeline: scroll()) {
-  .parallax-up {
-    animation: parallax-up linear both;
-    animation-timeline: scroll(root);
-  }
-  .parallax-down {
-    animation: parallax-down linear both;
-    animation-timeline: scroll(root);
-  }
-}
-
-/* Safari/WebKit perf guard for decorative scroll-linked effects. */
-@supports (-webkit-touch-callout: none) {
-  .parallax-up,
-  .parallax-down {
-    animation: none;
-  }
-}
-
 /* === OperationFlow — soft breathing on connected cards === */
 @keyframes card-breathe {
   0%, 100% {
@@ -588,30 +540,32 @@
   animation: flow-dot-down 2.6s linear infinite;
 }
 
-/* === Hero background — directional top light + rising particles === */
-@keyframes hero-light-sway {
-  0%, 100% { transform: translateX(-54%) scale(1); opacity: .5; }
-  50%      { transform: translateX(-46%) scale(1.16); opacity: .9; }
+/* === Site background — fixed glow + particle canvas (both pages, see Background.tsx) === */
+.site-bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 50% -5%, rgba(107, 33, 232, 0.38), transparent 70%),
+    radial-gradient(40% 40% at 90% 60%, rgba(168, 85, 247, 0.1), transparent 70%),
+    radial-gradient(35% 35% at 5% 85%, rgba(37, 211, 102, 0.06), transparent 70%),
+    var(--color-bg);
 }
 
-.hero-light-sway {
-  animation: hero-light-sway 11s ease-in-out infinite;
+.site-bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes hero-particle-rise {
-  0%   { transform: translateY(40px); opacity: 0; }
-  18%  { opacity: .9; }
-  82%  { opacity: .9; }
-  100% { transform: translateY(-640px); opacity: 0; }
-}
-
-.hero-particle {
-  position: absolute;
-  bottom: 0;
-  border-radius: 9999px;
-  animation-name: hero-particle-rise;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+.site-bg-canvas[data-on] {
+  opacity: 1;
 }
 
 /* === Glass card — glassmorphism surface (services, transformation, steps, FAQ) === */
@@ -721,23 +675,18 @@
   .event-pill-motion,
   .hero-item,
   .word-reveal,
-  .mesh-orb-a,
-  .mesh-orb-b,
   .orb-breathe,
   .wa-pulse,
   .eyebrow-shimmer,
   .sticky-breath,
   .connector-line,
   .step-pop,
-  .parallax-up,
-  .parallax-down,
-  .hero-light-sway,
-  .hero-particle,
   .btn-premium {
     animation: none !important;
   }
-  .hero-particle {
-    display: none;
+  .site-bg-canvas {
+    opacity: 1;
+    transition: none;
   }
   .event-pill-motion {
     opacity: 0.7;

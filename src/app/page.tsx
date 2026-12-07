@@ -1,7 +1,6 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { PageShell } from "@/components/layout/PageShell";
 import { Footer } from "@/components/layout/Footer";
-import { HeroBackground } from "@/components/visuals/HeroBackground";
 import { HomeEffects } from "@/components/sections/HomeEffects";
 import { FloatingCta } from "@/components/sections/FloatingCta";
 import { Hero } from "@/components/sections/Hero";
@@ -19,8 +18,6 @@ export default function HomePage() {
   return (
     <PageShell scope="obs">
       <Navbar />
-      {/* Fundo parado, o mesmo da /atenda: só o conteúdo rola por cima. */}
-      <HeroBackground className="fixed z-0" />
       <HomeEffects />
       <FloatingCta />
       <main id="main" className="obs-main">

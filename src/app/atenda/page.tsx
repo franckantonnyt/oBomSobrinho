@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { atenda } from "@/content/atenda";
 import { Navbar } from "@/components/layout/Navbar";
-import { HeroBackground } from "@/components/visuals/HeroBackground";
 import { PageShell } from "@/components/layout/PageShell";
 import { Hero } from "@/components/atenda/Hero";
 import { CallScene } from "@/components/atenda/CallScene";
@@ -27,8 +26,6 @@ export default function AtendaPage() {
   return (
     <PageShell scope="atd">
       <Navbar links={atenda.nav} cta={{ label: atenda.headerCta, href: atenda.signupUrl }} />
-      {/* Fundo parado: só o conteúdo rola por cima. */}
-      <HeroBackground className="fixed z-0" />
       <main id="main" className="atd-main">
         <Hero />
 

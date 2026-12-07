@@ -5,8 +5,9 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { cn } from "@/lib/cn";
 import { setSmoothScroller } from "@/lib/smoothScroll";
+import { Background } from "@/components/visuals/Background";
 
-/** Raiz de uma página com fundo parado: libera a entrada animada (`.ready`) e liga a
+/** Raiz de uma página com fundo parado (o mesmo `Background` nas duas): libera a entrada animada (`.ready`) e liga a
  *  rolagem suave no mouse. `scope` é a classe que isola o CSS da página (`atd`, `obs`).
  *  No toque a rolagem é a nativa (a Lenis só suaviza roda e trackpad) e, com movimento
  *  reduzido, a Lenis deixa a rolagem instantânea. */
@@ -42,5 +43,10 @@ export function PageShell({ scope, children }: { scope: string; children: ReactN
     };
   }, []);
 
-  return <div className={cn(scope, ready && "ready")}>{children}</div>;
+  return (
+    <div className={cn(scope, ready && "ready")}>
+      <Background />
+      {children}
+    </div>
+  );
 }
