@@ -149,6 +149,7 @@
     .fab .btn{width:100%;padding:14px 20px;font-size:16px}
   }
   @media (prefers-reduced-motion: reduce){
+    .fab{transition:none}
     .hero .sub,.hero .ctas,.hero .micro,.tt .in,.rv,.pains li{transition:none!important;opacity:1!important;transform:none!important}
     .tt.pre .ch{color:var(--c);-webkit-text-stroke-color:transparent}
     .mark path,.pains .xb path{stroke-dashoffset:0!important;transition:none!important}

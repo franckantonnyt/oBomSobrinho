@@ -36,12 +36,26 @@ function writeChoice(choice: Choice) {
   }
 }
 
+/** Expires the cookies GA4 (`_ga`, `_ga_*`) and the Pixel (`_fbp`) already wrote, on the host and its parent domain. */
+function clearTrackerCookies() {
+  const parts = location.hostname.split(".");
+  const domains = [location.hostname, ...parts.slice(1, -1).map((_, i) => "." + parts.slice(i + 1).join("."))];
+  for (const entry of document.cookie.split("; ")) {
+    const name = entry.split("=")[0];
+    if (!/^(_ga|_fbp)/.test(name)) continue;
+    for (const domain of [undefined, ...domains]) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain ? `; domain=${domain}` : ""}`;
+    }
+  }
+}
+
 /** Applies a choice to trackers that may already be loaded in this page view. */
 function syncLoadedTrackers(choice: Choice) {
   const granted = choice === "granted";
   window.gtag?.("consent", "update", { analytics_storage: granted ? "granted" : "denied" });
   if (gaId) (window as unknown as Record<string, boolean>)[`ga-disable-${gaId}`] = !granted;
   window.fbq?.("consent", granted ? "grant" : "revoke");
+  if (!granted) clearTrackerCookies();
 }
 
 /** Cookie banner (LGPD) plus the measurement scripts, shared by both pages.
@@ -59,7 +73,7 @@ export function Consent() {
     setChoice(saved);
     setOpen(saved === null);
     const onClick = (e: MouseEvent) => {
-      if ((e.target as Element).closest("[data-consent-open]")) setOpen(true);
+      if (e.target instanceof Element && e.target.closest("[data-consent-open]")) setOpen(true);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

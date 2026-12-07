@@ -33,7 +33,7 @@ src/
 ├── app/
 │   ├── globals.css        # @theme tokens + keyframes
 │   ├── home.css           # estilos da home, aninhados em .obs (keyframes obs-*)
-│   ├── layout.tsx         # metadata, fonts, JSON-LD Organization
+│   ├── layout.tsx         # metadata base, fonts, banner de cookies
 │   ├── page.tsx           # composição das seções
 │   ├── atenda/            # página do Atenda (ver abaixo)
 │   ├── robots.ts
@@ -149,8 +149,7 @@ Todas são `NEXT_PUBLIC_*` por design — site é estático, sem backend.
 
 ## SEO & Acessibilidade
 
-- Metadata + OG/Twitter cards em `app/layout.tsx`
-- JSON-LD Organization injetado no `<body>` do layout
+- Metadata base em `app/layout.tsx`; canonical, OG e Twitter por página via `pageMetadata()` em `src/lib/seo.ts` (o `openGraph` da página substitui o do layout, não mescla)
 - `sitemap.xml` e `robots.txt` gerados via `app/sitemap.ts` e `app/robots.ts`
 - OG image por página: `src/app/opengraph-image.tsx` e `src/app/atenda/opengraph-image.tsx` (1200×630, geradas no build; copy em `src/content/seo.ts`)
 - JSON-LD em `src/lib/jsonLd.ts` (ProfessionalService na home, SoftwareApplication no /atenda, FAQPage nas duas, tudo derivado de `src/content`)
