@@ -407,8 +407,18 @@ export const atenda = {
     cta: "Testar grátis por 7 dias",
   },
 
+  bridge: {
+    brand: "OBS",
+    kicker: "Além do atendimento",
+    title: "A sua operação precisa de um sistema do seu jeito?",
+    text: "Agenda, pedidos, estoque e financeiro desenhados para a sua empresa. É o que a OBS faz.",
+    cta: "Conhecer a OBS",
+  },
+
   footer: {
-    links: { terms: "Termos de Uso", privacy: "Política de Privacidade", whatsapp: "WhatsApp" },
-    owner: "Atenda é um produto da OBS (O Bom Sobrinho).",
+    homeLabel: "Atenda, início",
+    product: "um produto da OBS",
+    links: { terms: "Termos de Uso", privacy: "Política de Privacidade", whatsapp: "WhatsApp", instagram: "Instagram" },
+    siteLabel: "obomsobrinho.com.br",
   },
 };

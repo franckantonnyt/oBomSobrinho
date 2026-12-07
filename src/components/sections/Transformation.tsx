@@ -1,62 +1,78 @@
-import { Check, X } from "lucide-react";
-import { transformation } from "@/content/transformation";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+"use client";
 
+import { useEffect, useRef, useState } from "react";
+import { transformation as content } from "@/content/transformation";
+import { cn } from "@/lib/cn";
+import { prefersReducedMotion } from "@/lib/useScene";
+import { Ico } from "@/components/ui/Ico";
+import { RevealTitle } from "@/components/ui/RevealTitle";
+import { clamp } from "@/lib/math";
+
+
+/** 04: antes e depois. Com a rolagem, cada linha de "hoje" é riscada e a do OBS acende. */
 export function Transformation() {
-  const { beforeLabel, afterLabel, pairs } = transformation;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [done, setDone] = useState(0);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const reduce = prefersReducedMotion();
+    const paint = () => {
+      const vh = window.innerHeight;
+      const r = box.getBoundingClientRect();
+      const p = reduce ? 1 : clamp((vh * 0.8 - r.top) / (r.height * 0.8));
+      setDone(Math.round(p * content.pairs.length));
+    };
+    paint();
+    window.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", paint);
+    return () => {
+      window.removeEventListener("scroll", paint);
+      window.removeEventListener("resize", paint);
+    };
+  }, []);
 
   return (
-    <section className="relative overflow-hidden border-t border-white/5 py-24 sm:py-28">
-      <div className="container-page relative">
-        <SectionHeading
-          eyebrow={transformation.eyebrow}
-          title={transformation.title}
-          subtitle={transformation.subtitle}
-        />
-
-        <div className="mt-14 grid gap-4 sm:gap-5 lg:grid-cols-2">
-          {/* Coluna "hoje" — apagada de propósito pra contrastar com o depois */}
-          <div className="glass-card reveal p-6 sm:p-8">
-            <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-fg-dim">
-              <span aria-hidden className="size-1.5 rounded-full bg-fg-dim/60" />
-              {beforeLabel}
-            </p>
-            <ul className="space-y-4">
-              {pairs.map((pair) => (
-                <li
-                  key={pair.before}
-                  className="flex items-start gap-3 text-[14.5px] leading-snug text-fg-muted"
-                >
-                  <X
-                    aria-hidden
-                    className="mt-0.5 size-4 shrink-0 text-fg-dim"
-                  />
-                  <span>{pair.before}</span>
+    <section className="sec tf">
+      <div className="wrap">
+        <p className="kick rv">
+          <b>{content.number}</b>
+          {content.kicker}
+        </p>
+        <RevealTitle text={content.title} />
+        <p className="lede rv">{content.lead}</p>
+        <div ref={boxRef} className="vs">
+          <div className="cx side before">
+            <div className="sh">
+              <Ico name="x" />
+              {content.beforeLabel}
+            </div>
+            <ul>
+              {content.pairs.map(([before], i) => (
+                <li key={before} className={cn(i < done && "done")}>
+                  <span className="mk2">
+                    <Ico name="x" />
+                  </span>
+                  <span className="t">
+                    <span>{before}</span>
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
-
-          {/* Coluna "com o OBS" — destacada com glow e verde WhatsApp */}
-          <div className="glass-card glass-card-accent reveal-d1 p-6 sm:p-8">
-            <p className="mb-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-wa">
-              <span
-                aria-hidden
-                className="size-1.5 rounded-full bg-wa shadow-[0_0_8px_rgba(37,211,102,0.8)]"
-              />
-              {afterLabel}
-            </p>
-            <ul className="space-y-4">
-              {pairs.map((pair) => (
-                <li
-                  key={pair.after}
-                  className="flex items-start gap-3 text-[14.5px] font-medium leading-snug text-white"
-                >
-                  <Check
-                    aria-hidden
-                    className="mt-0.5 size-4 shrink-0 text-wa"
-                  />
-                  <span>{pair.after}</span>
+          <div className="cx side after">
+            <div className="sh">
+              <Ico name="check" />
+              {content.afterLabel}
+            </div>
+            <ul>
+              {content.pairs.map(([, after], i) => (
+                <li key={after} className={cn(i < done && "done")}>
+                  <em className="ok">
+                    <Ico name="check" />
+                  </em>
+                  <span>{after}</span>
                 </li>
               ))}
             </ul>

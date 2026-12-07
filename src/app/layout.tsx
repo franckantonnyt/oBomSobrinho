@@ -11,7 +11,7 @@ const manrope = Manrope({
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-space-grotesk",
   display: "swap",
 });
@@ -25,21 +25,22 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "OBS: Sistemas com IA, Automação e Agentes de WhatsApp",
+    default: "OBS: Sistemas sob Medida e Automação para Pequenas Empresas",
     template: "%s · OBS",
   },
   description:
-    "Desenvolvimento de sistemas sob medida, sites, e-commerces, automações e agentes de IA no WhatsApp para clínicas, consultórios, advogados e pequenas e médias empresas.",
+    "Sistemas sob medida, automações, sites e lojas virtuais ligados à sua operação, para pequenas e médias empresas. Diagnóstico gratuito pelo WhatsApp.",
   applicationName: site.longName,
   keywords: [
+    "sistema sob medida",
     "desenvolvimento de sistemas",
+    "automação de processos",
     "automação empresarial",
-    "agente de IA no WhatsApp",
-    "chatbot inteligente",
     "site para clínica",
     "sistema para consultório",
     "automação para advogado",
     "integração de sistemas",
+    "site e loja virtual",
     "e-commerce sob medida",
     "IA para pequenas empresas",
   ],
@@ -49,9 +50,9 @@ export const metadata: Metadata = {
     locale: "pt_BR",
     url: site.url,
     siteName: site.longName,
-    title: "OBS: Sistemas com IA, Automação e Agentes de WhatsApp",
+    title: "OBS: Sistemas sob Medida e Automação para Pequenas Empresas",
     description:
-      "Sistemas sob medida, sites, e-commerces e agentes de IA no WhatsApp para clínicas, escritórios e pequenas empresas.",
+      "Sistemas sob medida, automações, sites e lojas virtuais ligados à sua operação, para pequenas e médias empresas. Diagnóstico gratuito pelo WhatsApp.",
     images: [
       {
         url: "/og-image.png",
@@ -63,9 +64,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "OBS: Sistemas com IA, Automação e Agentes de WhatsApp",
+    title: "OBS: Sistemas sob Medida e Automação para Pequenas Empresas",
     description:
-      "Sistemas sob medida e agentes de IA no WhatsApp para pequenas e médias empresas.",
+      "Sistemas sob medida, automações, sites e lojas virtuais ligados à sua operação, para pequenas e médias empresas. Diagnóstico gratuito pelo WhatsApp.",
     images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
@@ -87,7 +88,7 @@ const organizationJsonLd = {
   logo: `${site.url}/logos/logo-o-bom-sobrinho.png`,
   sameAs: [site.instagram],
   description:
-    "Agência de desenvolvimento de sistemas sob medida, sites, e-commerces e agentes de IA no WhatsApp.",
+    "Agência de desenvolvimento de sistemas sob medida, automações, sites e e-commerces.",
   areaServed: "BR",
   contactPoint: [
     {

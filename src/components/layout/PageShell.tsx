@@ -4,11 +4,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { cn } from "@/lib/cn";
+import { setSmoothScroller } from "@/lib/smoothScroll";
 
-/** Raiz da página: libera a entrada animada (`.ready`) e liga a rolagem suave no mouse.
- *  No toque a rolagem é a nativa (Lenis só suaviza roda e trackpad) e, com movimento
+/** Raiz de uma página com fundo parado: libera a entrada animada (`.ready`) e liga a
+ *  rolagem suave no mouse. `scope` é a classe que isola o CSS da página (`atd`, `obs`).
+ *  No toque a rolagem é a nativa (a Lenis só suaviza roda e trackpad) e, com movimento
  *  reduzido, a Lenis deixa a rolagem instantânea. */
-export function AtendaShell({ children }: { children: ReactNode }) {
+export function PageShell({ scope, children }: { scope: string; children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -18,6 +20,7 @@ export function AtendaShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const lenis = new Lenis({ autoRaf: true, lerp: 0.085 });
+    setSmoothScroller(lenis);
 
     // Âncoras do menu: rola até a seção deixando espaço para o cabeçalho fixo.
     const onClick = (e: MouseEvent) => {
@@ -34,9 +37,10 @@ export function AtendaShell({ children }: { children: ReactNode }) {
     document.addEventListener("click", onClick, true);
     return () => {
       document.removeEventListener("click", onClick, true);
+      setSmoothScroller(null);
       lenis.destroy();
     };
   }, []);
 
-  return <div className={cn("atd", ready && "ready")}>{children}</div>;
+  return <div className={cn(scope, ready && "ready")}>{children}</div>;
 }

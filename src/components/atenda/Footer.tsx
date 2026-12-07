@@ -5,34 +5,40 @@ import { site } from "@/content/site";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ExtLink } from "./Links";
 
-/** Rodapé do /atenda. Sem linha de razão social e CNPJ até o Franck informar. */
+/** Rodapé do /atenda. Sem razão social e CNPJ até o Franck informar. */
 export function AtendaFooter() {
   const f = atenda.footer;
   return (
     <footer className="foot">
       <div className="wrap2">
-        <div className="row">
-          <Link href="/atenda" className="flogo" aria-label={atenda.name}>
-            <Image src="/logos/logo-o-bom-sobrinho.png" alt="" width={56} height={56} />
-            {atenda.name}
+        <div className="top">
+          <Link href="/atenda" className="brand" aria-label={f.homeLabel}>
+            <Image src="/logos/logo-o-bom-sobrinho.png" alt="" width={80} height={80} />
+            <span>
+              <b>{atenda.name}</b>
+              <small>{f.product}</small>
+            </span>
           </Link>
-          <div className="fl">
-            <ExtLink href={atenda.termsUrl}>
-              {f.links.terms}
-            </ExtLink>
-            <ExtLink href={atenda.privacyUrl}>
-              {f.links.privacy}
-            </ExtLink>
-            <ExtLink href={buildWhatsAppUrl(atenda.hero.whatsappMessage)}>
-              {f.links.whatsapp}
-            </ExtLink>
-            <ExtLink href={site.instagram}>
-              Instagram
-            </ExtLink>
-          </div>
+          <ul>
+            <li>
+              <ExtLink href={atenda.termsUrl}>{f.links.terms}</ExtLink>
+            </li>
+            <li>
+              <ExtLink href={atenda.privacyUrl}>{f.links.privacy}</ExtLink>
+            </li>
+            <li>
+              <ExtLink href={buildWhatsAppUrl(atenda.hero.whatsappMessage)}>{f.links.whatsapp}</ExtLink>
+            </li>
+            <li>
+              <ExtLink href={site.instagram}>{f.links.instagram}</ExtLink>
+            </li>
+          </ul>
         </div>
-        <div className="row">
-          <span>{f.owner}</span>
+        <div className="cp">
+          <span>
+            © {new Date().getFullYear()} {site.legal}
+          </span>
+          <a href={site.url}>{f.siteLabel}</a>
         </div>
       </div>
     </footer>

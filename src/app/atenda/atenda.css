@@ -349,18 +349,31 @@
 .closing2 h2{font-size:clamp(34px,4.6vw,56px);margin-top:4px}
 .closing2 h2 span{display:block}
 .closing2 p{margin:20px auto 0;max-width:520px;font-size:18px;color:rgba(255,255,255,.75);line-height:1.5}
-.chips{list-style:none;margin-top:28px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.chips li{display:inline-flex;align-items:center;gap:8px;font-size:14px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--fg-muted)}
-.chips li i{width:7px;height:7px;border-radius:50%;background:var(--wa)}
+.closing2 .fmeta{margin:22px 0 0;max-width:none;font:500 12px/1.6 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#cfc6e6}
+.closing2 .fmeta i{font-style:normal;color:rgba(255,255,255,.35);margin:0 10px}
+.bridge{width:min(1120px,calc(100% - 32px));margin:88px auto 0;display:flex;align-items:center;justify-content:space-between;gap:28px;padding:30px 34px;border-radius:22px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);backdrop-filter:blur(14px)}
+.bridge .k{margin:0 0 12px;font:500 11.5px/1 ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-dim)}
+.bridge .k b{color:var(--accent);font-weight:500}
+.bridge h3{margin:0;font-family:var(--display);font-weight:600;font-size:23px;line-height:1.2;letter-spacing:-.015em}
+.bridge .t{margin:8px 0 0;max-width:560px;color:#b8b8c7;font-size:15.5px;line-height:1.5}
+.bridge .go{flex-shrink:0;display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;border:1px solid var(--border-strong);background:rgba(255,255,255,.05);font-weight:700;font-size:15px;color:#fff;transition:background .3s,border-color .3s}
+.bridge .go:hover{background:rgba(168,85,247,.14);border-color:rgba(168,85,247,.6)}
+.bridge .go span{transition:transform .3s var(--ease)}
+.bridge .go:hover span{transform:translateX(3px)}
 .closing2 .cta-row{margin-top:36px}
 .closing2 .rk{width:19px;height:19px;margin-left:8px;vertical-align:-3px;color:#7c3aed;transition:transform .35s var(--ease)}
 .closing2 .btn:hover .rk{transform:translate(3px,-3px)}
-.foot{margin-top:120px;border-top:1px solid rgba(255,255,255,.07);padding:56px 0 48px;color:var(--fg-dim);font-size:14px}
-.foot .wrap2{display:grid;gap:28px}
-.foot .row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
-.foot .fl{display:flex;gap:26px;flex-wrap:wrap}
-.foot .flogo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:18px;color:#fff}
-.foot .flogo img{width:30px;height:30px;object-fit:contain}
+/* Rodapé com contexto próprio acima do fundo fixo. */
+.foot{position:relative;z-index:1;margin-top:72px;border-top:1px solid rgba(255,255,255,.07);background:rgba(8,7,15,.7);padding:44px 0 30px;color:var(--fg-dim)}
+.foot .top{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.foot .brand{display:flex;align-items:center;gap:12px;color:#fff}
+.foot .brand img{width:40px;height:40px;object-fit:contain;display:block}
+.foot .brand b{display:block;font-family:var(--display);font-weight:700;font-size:19px;line-height:1.05;letter-spacing:-.01em}
+.foot .brand small{display:block;margin-top:3px;font-size:12.5px;color:var(--fg-dim)}
+.foot ul{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;margin:0;padding:0;font-size:14.5px}
+.foot ul a,.foot .cp a{color:#b8b8c7;transition:color .25s}
+.foot ul a:hover,.foot .cp a:hover{color:#fff}
+.foot .cp{margin:30px 0 0;padding-top:20px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--fg-dim)}
 @media (max-width:1000px){
   .teach{grid-template-columns:1fr}
   .bento{grid-template-columns:1fr}
@@ -384,6 +397,11 @@
   #ptext{height:130px}
   .closing2 .box{padding:28px 20px 64px}
   .closing2 .btn{width:100%}
+  .closing2 .fmeta i{margin:0 6px}
+  .bridge{flex-direction:column;align-items:flex-start;padding:26px 22px;margin-top:64px}
+  .bridge .go{width:100%;justify-content:center}
+  .foot .top{flex-direction:column;align-items:flex-start}
+  .foot .cp{flex-direction:column}
 }
 .progress .st{cursor:pointer}
 .progress .st:hover{color:#fff}

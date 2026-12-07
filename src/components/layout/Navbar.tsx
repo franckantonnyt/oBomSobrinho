@@ -6,34 +6,31 @@ import { useLayoutEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { site } from "@/content/site";
 import { cn } from "@/lib/cn";
-import { WhatsAppButton } from "@/components/ui/WhatsAppButton";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 /** Botão do cabeçalho com link próprio (ex.: /atenda leva ao cadastro do app). */
 type NavbarCta = { label: string; href: string };
 
-// Mesmo visual da variante "premium" do WhatsAppButton, para um link que não é WhatsApp.
+// Pill claro com borda em gradiente (o mesmo CTA premium do resto do site).
 const premiumLink =
   "btn-premium inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold tracking-wide text-[#0e0d14] shadow-[0_10px_36px_-14px_rgba(0,0,0,0.5)] transition-[transform,box-shadow] duration-200 hover:shadow-[0_18px_48px_-14px_rgba(168,85,247,0.45)] focus-visible:outline-2 focus-visible:outline-offset-4";
 
 function CtaButton({ cta, className }: { cta?: NavbarCta; className?: string }) {
-  if (cta) {
-    return (
-      <Link
-        href={cta.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(premiumLink, className)}
-      >
-        {cta.label}
-      </Link>
-    );
-  }
   return (
-    <WhatsAppButton size="md" variant="premium" icon={false} className={className}>
-      {site.ctaShort}
-    </WhatsAppButton>
+    <Link
+      href={cta?.href ?? buildWhatsAppUrl()}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(premiumLink, className)}
+    >
+      {cta?.label ?? site.ctaShort}
+    </Link>
   );
 }
+
+// Marca em duas linhas: tudo menos a última palavra, e a última.
+const brandWords = site.longName.split(" ");
+const brandLines = [brandWords.slice(0, -1).join(" "), brandWords[brandWords.length - 1]];
 
 type NavLink = { label: string; href: string };
 
@@ -67,12 +64,17 @@ export function Navbar({ cta, links = site.nav }: { cta?: NavbarCta; links?: rea
         >
           <Image
             src="/logos/logo-o-bom-sobrinho.png"
-            alt={site.longName}
-            width={2000}
-            height={2000}
-            className="size-11 shrink-0 object-contain"
+            alt=""
+            width={76}
+            height={76}
+            className="size-[34px] shrink-0 object-contain md:size-[38px]"
             priority
           />
+          <span className="ml-[11px] font-display text-[15px] font-semibold leading-[1.08] tracking-[-0.01em] text-white">
+            {brandLines[0]}
+            <br />
+            {brandLines[1]}
+          </span>
         </Link>
 
         <nav

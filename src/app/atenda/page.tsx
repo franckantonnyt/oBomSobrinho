@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { atenda } from "@/content/atenda";
 import { Navbar } from "@/components/layout/Navbar";
 import { HeroBackground } from "@/components/visuals/HeroBackground";
-import { AtendaShell } from "@/components/atenda/Shell";
+import { PageShell } from "@/components/layout/PageShell";
 import { Hero } from "@/components/atenda/Hero";
 import { CallScene } from "@/components/atenda/CallScene";
 import { TeachScene } from "@/components/atenda/TeachScene";
@@ -10,6 +10,7 @@ import { Bento } from "@/components/atenda/Bento";
 import { Plans } from "@/components/atenda/Plans";
 import { Faq } from "@/components/atenda/Faq";
 import { Closing } from "@/components/atenda/Closing";
+import { Bridge } from "@/components/atenda/Bridge";
 import { AtendaFooter } from "@/components/atenda/Footer";
 import { SectionHead } from "@/components/atenda/Reveal";
 import "./atenda.css";
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
 export default function AtendaPage() {
   const { call, teach, bento, plans, faq } = atenda;
   return (
-    <AtendaShell>
+    <PageShell scope="atd">
       <Navbar links={atenda.nav} cta={{ label: atenda.headerCta, href: atenda.signupUrl }} />
       {/* Fundo parado: só o conteúdo rola por cima. */}
       <HeroBackground className="fixed z-0" />
@@ -65,8 +66,9 @@ export default function AtendaPage() {
         </section>
 
         <Closing />
+        <Bridge />
       </main>
       <AtendaFooter />
-    </AtendaShell>
+    </PageShell>
   );
 }

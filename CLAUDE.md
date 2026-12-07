@@ -31,36 +31,38 @@ npm run clean       # apaga .next + tsbuildinfo
 ```
 src/
 ├── app/
-│   ├── globals.css        # @theme tokens + keyframes + scroll-reveal
+│   ├── globals.css        # @theme tokens + keyframes
+│   ├── home.css           # estilos da home, aninhados em .obs (keyframes obs-*)
 │   ├── layout.tsx         # metadata, fonts, JSON-LD Organization
 │   ├── page.tsx           # composição das seções
+│   ├── atenda/            # página do Atenda (ver abaixo)
 │   ├── robots.ts
 │   └── sitemap.ts
 ├── components/
-│   ├── layout/            # Navbar, Footer
-│   ├── sections/          # Hero, Authority, Services, Personas,
-│   │                      # OperationFlow, HowItWorks, FAQ, FinalCTA
-│   ├── ui/                # SectionHeading, WhatsAppButton
-│   └── visuals/           # HeroHeadline, MeshBackground, OperationConstellation
+│   ├── layout/            # Navbar, Footer (com a marca em partículas), PageShell (Lenis)
+│   ├── sections/          # Hero, Manifesto, Bottlenecks, AiSection, Transformation,
+│   │                      # OperationFlow, HowItWorks, Faq, FinalCta, FloatingCta, HomeEffects
+│   ├── ui/                # Ico, Vg (vinhetas), RevealTitle, WaLink
+│   ├── visuals/           # HeroBackground (fundo fixo das duas páginas), WordmarkParticles
+│   └── atenda/            # seções do /atenda
 ├── content/               # toda a copy em objetos TS tipados
-│   ├── site.ts            # nome, navbar, redes
-│   ├── hero.ts            # eyebrow, headline, pains, CTAs
-│   ├── authority.ts       # exemplos de operações
-│   ├── services.ts        # 4 serviços + ícones
-│   ├── personas.ts        # segmentos atendidos
-│   ├── operationFlow.ts   # nodes da constelação + benefícios
-│   ├── howItWorks.ts      # 3 passos
-│   ├── faq.ts             # perguntas/respostas
-│   └── finalCta.ts        # CTA final
+│   ├── site.ts            # nome, navbar, canais, linha legal
+│   ├── hero.ts  manifesto.ts  bottlenecks.ts  ai.ts  transformation.ts
+│   ├── operationFlow.ts  howItWorks.ts  faq.ts  finalCta.ts
+│   └── atenda.ts          # copy do /atenda
 └── lib/
     ├── cn.ts              # clsx + tailwind-merge
+    ├── smoothScroll.ts    # scrollToY via Lenis (ou scroll nativo)
+    ├── useScene.ts        # cenas do /atenda
     └── whatsapp.ts        # buildWhatsAppUrl + getContactEmail
 ```
 
 **Ordem das seções na home** (`src/app/page.tsx`):
-Hero → Authority → Services → Personas → OperationFlow → HowItWorks → FAQ → FinalCTA.
+Hero → 01 Manifesto → 02 Bottlenecks (trilho horizontal fixo) → 03 AiSection → 04 Transformation (antes/depois) → 05 OperationFlow → 06 HowItWorks → 07 Faq → FinalCta → Footer.
 
-**Página do Atenda** (`src/app/atenda/page.tsx`, copy em `src/content/atenda.ts`, estilos em `src/app/atenda/atenda.css`, todos aninhados em `.atd` para não vazar): hero com a cena da agenda e as seções "te chama" (celular + 5 passos clicáveis), "ensina" (PDF), bento, planos, FAQ e fechamento com o nome em partículas, tudo em `src/components/atenda/`. As telas simuladas são do app em Light; cada cena é um script async (`lib/useScene.ts`: relógio que para ao desmontar, loop só enquanto visível, estado final parado com `prefers-reduced-motion`). Framer Motion só no que depende da rolagem (inclinação do quadro do hero, palavras do título); rolagem suave com Lenis no mouse (nativa no toque). Fundo: `HeroBackground` fixo. Preços dos planos copiados do protótipo aprovado em 2026-12-05 (`crm/lib/billing.ts` é a fonte no app). O CTA principal leva ao cadastro do app (`atendimento.obomsobrinho.com.br/cadastro`), não ao WhatsApp. O menu usa âncoras da própria página.
+**Estilo da home**: `src/app/home.css` (portado do protótipo R7), aninhado em `.obs` para não brigar com as camadas do Tailwind (CSS sem camada ganha delas). Classe que o React controla (`className`) nunca é alternada à mão no mesmo elemento: use `data-in` / `data-run`. Lenis e a classe `ready` vêm do `PageShell` (`scope="obs"` ou `"atd"`). Efeitos por rolagem usam listener de scroll simples; loops e canvas só rodam visíveis (IntersectionObserver) e `prefers-reduced-motion` mostra o estado final.
+
+**Página do Atenda** (`src/app/atenda/page.tsx`, copy em `src/content/atenda.ts`, estilos em `src/app/atenda/atenda.css`, todos aninhados em `.atd` para não vazar): hero com a cena da agenda e as seções "te chama" (celular + 5 passos clicáveis), "ensina" (PDF), bento, planos, FAQ e fechamento com o nome em partículas, tudo em `src/components/atenda/`. As telas simuladas são do app em Light; cada cena é um script async (`lib/useScene.ts`: relógio que para ao desmontar, loop só enquanto visível, estado final parado com `prefers-reduced-motion`). Framer Motion só no que depende da rolagem (inclinação do quadro do hero, palavras do título); rolagem suave com Lenis no mouse (nativa no toque, via `PageShell`). Fundo: `HeroBackground` fixo, o mesmo da home. Antes do rodapé há um cartão-ponte para a OBS (`Bridge`); o rodapé tem contexto de empilhamento próprio (`position:relative; z-index:1`) para ficar acima do fundo fixo. Preços dos planos copiados do protótipo aprovado em 2026-12-05 (`crm/lib/billing.ts` é a fonte no app). O CTA principal leva ao cadastro do app (`atendimento.obomsobrinho.com.br/cadastro`), não ao WhatsApp. O menu usa âncoras da própria página.
 
 ## Como a copy funciona
 
@@ -119,7 +121,7 @@ CTA central do site. URL gerada por `buildWhatsAppUrl(message)`:
 
 - Número vem de `NEXT_PUBLIC_WHATSAPP_NUMBER` (formato internacional, sem `+` nem espaço)
 - Mensagem default em `whatsapp.ts`; cada CTA pode passar uma específica (ex.: `hero.primaryMessage`)
-- Componente: `components/ui/WhatsAppButton.tsx` — variantes `wa` / `outline`, sizes `md`/`lg`/`xl`
+- Componente: `components/ui/WaLink.tsx` — variantes `premium` / `outline`, opção `small`
 
 Não criar formulários de contato. A intenção é abrir o WhatsApp direto.
 

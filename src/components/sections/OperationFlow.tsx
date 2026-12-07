@@ -1,246 +1,288 @@
-import { ArrowDown, Check } from "lucide-react";
-import { operationFlow } from "@/content/operationFlow";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+"use client";
 
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { operationFlow as content } from "@/content/operationFlow";
+import { cn } from "@/lib/cn";
+import { scrollToY } from "@/lib/smoothScroll";
+import { prefersReducedMotion } from "@/lib/useScene";
+import { Ico, type IcoName } from "@/components/ui/Ico";
+import { RevealTitle } from "@/components/ui/RevealTitle";
+import { Vg } from "@/components/ui/Vg";
+import { clamp } from "@/lib/math";
+
+const MOBILE = "(max-width: 900px)";
+const STEPS = content.steps.length;
+
+function SceneHead({ i }: { i: number }) {
+  return (
+    <div className="vhead">
+      <span>{content.scenes.titles[i]}</span>
+      <span>{`0${i + 1} / 0${STEPS}`}</span>
+    </div>
+  );
+}
+
+function Chip({ icon, name, sub }: { icon: IcoName; name: string; sub: string }) {
+  return (
+    <div className="chip">
+      <span className="ib">
+        <Ico name={icon} />
+      </span>
+      <span>
+        <strong>{name}</strong>
+        <small>{sub}</small>
+      </span>
+    </div>
+  );
+}
+
+/** 05: diagrama em camadas com o fio enchendo pela rolagem e, abaixo, os 5 passos presos na tela
+ *  (uma mini tela por passo). No celular os passos viram lista com a explicação aberta. */
 export function OperationFlow() {
-  const SystemIcon = operationFlow.systemIcon;
-  const SuccessIcon = operationFlow.successIcon;
+  const diaRef = useRef<HTMLDivElement>(null);
+  const scrollyRef = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  const [live, setLive] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const scenes = content.scenes;
+
+  useEffect(() => {
+    const dia = diaRef.current;
+    const scrolly = scrollyRef.current;
+    if (!dia || !scrolly) return;
+    const wire = dia.querySelector<HTMLElement>(".wire");
+    const mq = matchMedia(MOBILE);
+    const reduce = prefersReducedMotion();
+    setReduced(reduce);
+    setMobile(mq.matches);
+    const io = new IntersectionObserver((es) => setLive(es[0].isIntersecting), { threshold: 0 });
+    io.observe(dia);
+
+    const paint = () => {
+      const vh = window.innerHeight;
+      const dr = dia.getBoundingClientRect();
+      wire?.style.setProperty("--p", reduce ? "1" : clamp((vh * 0.8 - dr.top) / (dr.height + vh * 0.2)).toFixed(3));
+      if (mq.matches || reduce) return;
+      const sr = scrolly.getBoundingClientRect();
+      const p = clamp(-sr.top / (sr.height - vh));
+      setStep(Math.min(STEPS - 1, Math.floor(p * STEPS * 0.999)));
+    };
+    const onResize = () => {
+      setMobile(mq.matches);
+      paint();
+    };
+    paint();
+    window.addEventListener("scroll", paint, { passive: true });
+    window.addEventListener("resize", onResize);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", paint);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  // Clicar num passo rola até o ponto em que ele fica na frente.
+  const goTo = (i: number) => {
+    const scrolly = scrollyRef.current;
+    if (!scrolly || mobile || reduced) return;
+    const top = scrolly.getBoundingClientRect().top + window.scrollY;
+    scrollToY(top + (scrolly.offsetHeight - window.innerHeight) * ((i + 0.5) / STEPS));
+  };
+
+  // Lista aberta quando não há palco (celular e movimento reduzido).
+  const listOpen = mobile || reduced;
 
   return (
-    <section
-      id="fluxo"
-      className="relative scroll-mt-20 overflow-x-clip border-t border-white/5 py-28 sm:py-32"
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(107,33,232,0.18),transparent_70%)]"
-      />
-
-      <div className="container-page relative">
-        <SectionHeading
-          eyebrow={operationFlow.eyebrow}
-          title={operationFlow.title}
-          subtitle={operationFlow.subtitle}
-        />
-
-        {/* 5 PASSOS — o que o sistema faz sozinho (demonstra, não só afirma) */}
-        <div className="mx-auto mt-16 max-w-5xl">
-          <p className="reveal text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            {operationFlow.stepsTitle}
-          </p>
-          <ol className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {operationFlow.systemSteps.map((step, i) => (
-              <li
-                key={step.number}
-                className={`${i % 2 === 0 ? "reveal" : "reveal-d1"} relative flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.025] p-4`}
-                style={{ animationDelay: `${i * 0.1}s` }}
-              >
-                <span className="font-display text-2xl leading-none text-accent/70">
-                  {step.number}
-                </span>
-                <p className="font-display text-[15px] uppercase tracking-wide text-white">
-                  {step.title}
-                </p>
-                <p className="text-[12.5px] leading-snug text-fg-muted">
-                  {step.line}
-                </p>
-              </li>
-            ))}
-          </ol>
+    <section className={cn("sec op", live && "live")} id="op">
+      <div className="wrap">
+        <p className="kick rv">
+          <b>{content.number}</b>
+          {content.kicker}
+        </p>
+        <div className="split">
+          <RevealTitle text={content.title} />
+          <p className="lede rv">{content.lead}</p>
         </div>
 
-        {/* SCHEMATIC FLOW */}
-        <div className="mx-auto mt-20 max-w-5xl">
-          <div className="relative">
-            {/* Row 1 — entry channels */}
-            <div>
-              <p className="reveal text-center text-[10.5px] font-semibold uppercase tracking-[0.22em] text-fg-dim">
-                Entrada
-              </p>
-              <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4 md:gap-5">
-                {operationFlow.entryChannels.map((c, i) => {
-                  const Icon = c.icon;
-                  const revealClass = i === 0 ? "reveal" : i === 1 ? "reveal-d1" : "reveal-d2";
-                  return (
-                    <li
-                      key={c.label}
-                      className={revealClass}
-                      style={{ animationDelay: `${i * 0.6}s` }}
-                    >
-                      <div className="card-breathe flex min-h-[3.25rem] flex-row items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 sm:min-h-0 sm:justify-center sm:py-3 sm:pl-4 sm:pr-4 md:py-4">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong bg-gradient-to-br from-brand/30 to-accent/10 text-white">
-                          <Icon className="size-4" aria-hidden />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-display text-[13px] uppercase tracking-wide text-white">
-                            {c.label}
-                          </p>
-                          {c.meta ? (
-                            <p className="text-[10.5px] text-fg-dim">{c.meta}</p>
-                          ) : null}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
+        <div className="cx canvas rv">
+          <div ref={diaRef} className="dia">
+            <div className="wire" aria-hidden="true">
+              <i />
+              <b />
             </div>
-
-            {/* Vertical line entry → system, with travelling glow dot */}
-            <div aria-hidden className="relative my-5 flex items-center justify-center max-sm:my-4">
-              <svg
-                viewBox="0 0 4 56"
-                preserveAspectRatio="none"
-                className="h-14 w-1.5"
-              >
-                <line
-                  x1="2"
-                  y1="0"
-                  x2="2"
-                  y2="56"
-                  stroke="rgba(168,85,247,0.55)"
-                  strokeWidth="1"
-                  strokeDasharray="3 3"
-                  className="flow-dash"
-                />
-              </svg>
-              <span className="pointer-events-none absolute left-1/2 top-0 h-14 w-2 -translate-x-1/2 overflow-hidden">
-                <span className="flow-dot-down absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(168,85,247,0.7)]" />
-              </span>
+            <div className="tier ent rv" style={{ transitionDelay: "0s" }}>
+              <span className="tl">{content.entryLabel}</span>
+              {content.entries.map((e) => (
+                <Chip key={e.name} icon={e.icon} name={e.name} sub={e.sub} />
+              ))}
             </div>
-
-            {/* Row 2 — SISTEMA central (cérebro operacional) */}
-            <div className="relative flex justify-center">
-              {/* layered glow halos */}
-              <div
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/15 blur-[120px]"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/15 blur-[80px]"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/25 blur-[40px]"
-              />
-
-              <div className="constel-hub relative grid w-full max-w-md place-items-center overflow-hidden rounded-2xl border border-border-strong bg-gradient-to-br from-bg-deep via-surface-2 to-bg px-4 py-6 shadow-[0_0_80px_-10px_rgba(168,85,247,0.7),inset_0_1px_0_rgba(255,255,255,0.06)] sm:rounded-3xl sm:px-8 sm:py-8">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(circle_at_50%_50%,rgba(168,85,247,0.18),transparent_70%)] sm:rounded-3xl"
-                />
-                <div className="relative flex w-full flex-col items-center gap-3 text-center sm:flex-row sm:gap-3.5 sm:text-left">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-border-strong bg-gradient-to-br from-brand/50 to-accent/20 text-accent shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:size-14">
-                    <SystemIcon className="size-6 shrink-0 sm:size-7" aria-hidden />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-lg uppercase tracking-[0.14em] text-white sm:text-2xl sm:tracking-[0.16em]">
-                      {operationFlow.systemNode.label}
-                    </p>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-accent sm:mt-0.5 sm:text-[11px] sm:tracking-[0.18em]">
-                      {operationFlow.systemNode.sub}
-                    </p>
-                  </div>
-                </div>
-                <p className="relative mt-4 inline-flex items-center gap-1.5 rounded-full border border-wa/30 bg-wa/[0.08] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-wa">
-                  <span className="size-1.5 rounded-full bg-wa" />
-                  Operação ativa
-                </p>
+            <div className="tier rv" style={{ transitionDelay: ".12s" }}>
+              <div className="core">
+                <span className="ib">
+                  <Ico name="spark" />
+                </span>
+                <strong>{content.core.name}</strong>
+                <small>
+                  {content.core.before}
+                  <b>{content.core.strong}</b>
+                </small>
               </div>
             </div>
-
-            <div aria-hidden className="my-5 flex items-center justify-center max-sm:my-4">
-              <svg
-                viewBox="0 0 240 56"
-                preserveAspectRatio="none"
-                className="h-12 w-full max-w-md max-sm:h-10"
-              >
-                {[40, 100, 140, 200].map((x, i) => (
-                  <line
-                    key={i}
-                    x1="120"
-                    y1="0"
-                    x2={x}
-                    y2="56"
-                    stroke="rgba(168,85,247,0.55)"
-                    strokeWidth="0.6"
-                    strokeDasharray="3 3"
-                    className="flow-dash"
-                    style={{ animationDelay: `${i * 0.2}s` }}
-                  />
-                ))}
-              </svg>
+            <div className="tier rv" style={{ transitionDelay: ".24s" }}>
+              <span className="tl">{content.destLabel}</span>
+              {content.destinations.map((e) => (
+                <Chip key={e.name} icon={e.icon} name={e.name} sub={e.sub} />
+              ))}
             </div>
-
-            {/* Row 3 — destinations */}
-            <div>
-              <p className="reveal text-center text-[10.5px] font-semibold uppercase tracking-[0.22em] text-fg-dim">
-                Setores conectados
-              </p>
-              <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
-                {operationFlow.destinations.map((d, i) => {
-                  const Icon = d.icon;
-                  const revealClass = i % 2 === 0 ? "reveal" : "reveal-d1";
-                  return (
-                    <li
-                      key={d.label}
-                      className={revealClass}
-                      style={{ animationDelay: `${0.3 + i * 0.6}s` }}
-                    >
-                      <div className="card-breathe flex min-h-[4.875rem] flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[0.03] px-2 py-2.5 text-center sm:min-h-0 sm:gap-2 sm:px-3 sm:py-4">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-border-strong bg-gradient-to-br from-brand/30 to-accent/10 text-white sm:size-9">
-                          <Icon className="size-3.5 sm:size-4" aria-hidden />
-                        </span>
-                        <p className="font-display text-[11px] uppercase leading-snug tracking-wide text-white sm:text-[13px]">
-                          {d.label}
-                        </p>
-                        {d.meta ? (
-                          <p className="text-[9.5px] leading-snug text-fg-dim sm:text-[10.5px]">
-                            {d.meta}
-                          </p>
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            {/* loopback — confirmação */}
-            <div aria-hidden className="my-6 flex items-center justify-center">
-              <ArrowDown className="size-5 text-accent" />
-            </div>
-            <div className="reveal-d1 mx-auto flex min-w-0 max-w-md flex-col gap-3 rounded-2xl border border-wa/30 bg-wa/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:gap-3 sm:px-5 sm:py-4">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-wa/15 text-wa">
-                <SuccessIcon className="size-4" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[12px] font-semibold leading-snug text-white sm:text-[13px]">
-                  {operationFlow.loopback.label}
-                </p>
-                <p className="mt-0.5 text-[10px] leading-snug text-fg-muted sm:text-[11px]">
-                  {operationFlow.loopback.sub}
-                </p>
+            <div className="tier rv" style={{ transitionDelay: ".36s" }}>
+              <div className="loop">
+                <Ico name="check" />
+                <span>
+                  <strong>{content.loop.title}</strong>
+                  <br />
+                  <small>{content.loop.text}</small>
+                </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* BENEFITS GRID */}
-        <ul className="mx-auto mt-20 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
-          {operationFlow.benefits.map((b, i) => (
-            <li
-              key={b.label}
-              className={`${i % 2 === 0 ? "reveal" : "reveal-d1"} flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.025] px-4 py-3`}
-            >
-              <span className="grid size-6 shrink-0 place-items-center rounded-md bg-accent/15 text-accent">
-                <Check className="size-3.5" aria-hidden strokeWidth={3} />
-              </span>
-              <span className="text-[14px] text-white">{b.label}</span>
-            </li>
-          ))}
-        </ul>
+        <div ref={scrollyRef} className="scrolly">
+          <div className="pin">
+            <div>
+              <p className="kick">{content.stepsLabel}</p>
+              <ol className="steps5">
+                {content.steps.map((s, i) => (
+                  <li
+                    key={s.name}
+                    className={cn((listOpen || i === step) && "on")}
+                    tabIndex={0}
+                    aria-current={i === step ? "step" : undefined}
+                    onClick={() => goTo(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        goTo(i);
+                      }
+                    }}
+                  >
+                    <span className="sn">{String(i + 1).padStart(2, "0")}</span>
+                    <strong>{s.name}</strong>
+                    <small>
+                      <span>{s.text}</span>
+                    </small>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="cx stage" aria-hidden="true">
+              <div className="bar3">
+                <i style={{ "--p": `${((step + 1) / STEPS) * 100}%` } as CSSProperties} />
+              </div>
+
+              <div className={cn("scene", step === 0 && "on")}>
+                <Vg ms={700} hold={4} active={step === 0}>
+                  <SceneHead i={0} />
+                  <div className="chs">
+                    {scenes.inbox.channels.map((c, k) => (
+                      <span key={c} data-k={k}>
+                        <Ico name={(["chat", "ig", "call", "globe"] as const)[k]} />
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="inbox">
+                    {scenes.inbox.messages.map((m, k) => (
+                      <div key={m} className="msg" data-k={k}>
+                        <em>{m}</em>
+                        <span className="sk" />
+                        <span className="sk" />
+                      </div>
+                    ))}
+                  </div>
+                </Vg>
+              </div>
+
+              <div className={cn("scene", step === 1 && "on")}>
+                <Vg ms={1300} hold={2} active={step === 1}>
+                  <SceneHead i={1} />
+                  <div className="scan">
+                    <span className="sk" />
+                    <span className="sk" />
+                    <span className="sk" />
+                    <i className="ln2" />
+                  </div>
+                  <div className="tagline">
+                    <span className="pill" data-k={1}>
+                      <em className="ok">
+                        <Ico name="check" />
+                      </em>
+                      {scenes.qualify.pill}
+                    </span>
+                  </div>
+                </Vg>
+              </div>
+
+              <div className={cn("scene", step === 2 && "on")}>
+                <Vg ms={800} hold={3} active={step === 2}>
+                  <SceneHead i={2} />
+                  <div className="lanes">
+                    {scenes.place.lanes.map((l, k) => (
+                      <div key={l.label} className="lane">
+                        <b>
+                          <Ico name={l.icon} />
+                          {l.label}
+                        </b>
+                        {k < 2 ? <span className="card3 old" /> : null}
+                        <span className="card3" data-k={k} />
+                      </div>
+                    ))}
+                  </div>
+                </Vg>
+              </div>
+
+              <div className={cn("scene", step === 3 && "on")}>
+                <Vg ms={750} hold={4} active={step === 3}>
+                  <SceneHead i={3} />
+                  <div className="list">
+                    {scenes.run.map((r, k) => (
+                      <div key={r.label} className="it" data-k={k}>
+                        <Ico name={r.icon} />
+                        <span>{r.label}</span>
+                        <em className="ok">
+                          <Ico name="check" />
+                        </em>
+                      </div>
+                    ))}
+                  </div>
+                </Vg>
+              </div>
+
+              <div className={cn("scene", step === 4 && "on")}>
+                <Vg ms={1000} hold={3} active={step === 4}>
+                  <SceneHead i={4} />
+                  <div className="toast" data-k={0}>
+                    <span className="av" />
+                    <span>
+                      <strong>{scenes.team.toast}</strong>
+                      <span className="sk" />
+                    </span>
+                    <span className="ib" style={{ marginLeft: "auto" }}>
+                      <Ico name="bell" />
+                    </span>
+                  </div>
+                  <div className="ctx" data-k={1}>
+                    <span className="lb2">{scenes.team.context}</span>
+                    <span className="sk" />
+                    <span className="sk" />
+                    <span className="sk" />
+                  </div>
+                </Vg>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -18,20 +18,20 @@ export function Closing() {
           ))}
         </h2>
         <p>{final.text}</p>
-        <ul className="chips">
-          {final.points.map((p) => (
-            <li key={p}>
-              <i />
-              {p}
-            </li>
-          ))}
-        </ul>
         <div className="cta-row">
           <AtendaCta variant="premium">
             {final.cta}
             <Rocket className="rk" strokeWidth={1.9} aria-hidden />
           </AtendaCta>
         </div>
+        <p className="fmeta">
+          {final.points.map((p, i) => (
+            <span key={p}>
+              {i > 0 && <i aria-hidden>·</i>}
+              {p}
+            </span>
+          ))}
+        </p>
       </div>
     </Reveal>
   );
