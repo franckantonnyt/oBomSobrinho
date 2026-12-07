@@ -16,14 +16,11 @@ const email = seo.business.email;
 const phone = seo.business.telephone;
 
 export const privacidade = {
-  path: site.privacyPath,
   meta: {
     title: "Política de privacidade",
     description:
       "Como o site da OBS trata dados pessoais: contato por WhatsApp e e-mail, cookies de medição só depois do seu aceite, hospedagem e seus direitos pela LGPD.",
   },
-  /** Footer link on the home page. */
-  footerLabel: "Política de privacidade",
   /** The menu anchors point at the home page, because this page has no such sections. */
   nav: site.nav.map((l) => (l.href.startsWith("#") ? { ...l, href: `/${l.href}` } : l)),
 

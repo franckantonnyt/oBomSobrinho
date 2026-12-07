@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { PageShell } from "@/components/layout/PageShell";
 import { Footer } from "@/components/layout/Footer";
 import { privacidade } from "@/content/privacidade";
+import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 import "../home.css";
 import "./privacidade.css";
@@ -9,7 +10,7 @@ import "./privacidade.css";
 export const metadata = pageMetadata({
   title: privacidade.meta.title,
   description: privacidade.meta.description,
-  path: privacidade.path,
+  path: site.privacyPath,
 });
 
 export default function PrivacidadePage() {

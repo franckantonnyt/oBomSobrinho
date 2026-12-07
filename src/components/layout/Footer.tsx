@@ -45,7 +45,7 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <Link href={site.privacyPath}>{privacidade.footerLabel}</Link>
+              <Link href={site.privacyPath}>{privacidade.title}</Link>
             </li>
             <ConsentReopen />
           </ul>
