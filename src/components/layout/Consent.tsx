@@ -5,13 +5,15 @@ import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { consent } from "@/content/consent";
+import { atenda } from "@/content/atenda";
 import { gaId, gaInitScript, pixelId, pixelInitScript } from "@/lib/analytics";
+import { buildConsentCookie, eventsForHref, parseConsentCookie, type ConsentValue } from "@/lib/attribution";
 
 type Choice = "granted" | "denied";
 
 const STORAGE_KEY = "obs-consent";
 
-type Gtag = (command: "consent", action: "update", state: Record<string, string>) => void;
+type Gtag = (command: string, ...args: unknown[]) => void;
 type Fbq = (command: string, ...args: unknown[]) => void;
 declare global {
   interface Window {
@@ -20,20 +22,36 @@ declare global {
   }
 }
 
+const TO_VALUE: Record<Choice, ConsentValue> = { granted: "accepted", denied: "rejected" };
+const FROM_VALUE: Record<ConsentValue, Choice> = { accepted: "granted", rejected: "denied" };
+
+function writeCookie(choice: Choice) {
+  document.cookie = buildConsentCookie(TO_VALUE[choice], location.hostname, location.protocol === "https:");
+}
+
+/** The choice is the shared cookie `obs-consent` (site and app read the same one). Visitors from before it
+ *  existed only have the old localStorage value: read it once and migrate it into the cookie. */
 function readChoice(): Choice | null {
+  const shared = parseConsentCookie(document.cookie);
+  if (shared) return FROM_VALUE[shared];
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    return v === "granted" || v === "denied" ? v : null;
+    const legacy = localStorage.getItem(STORAGE_KEY);
+    if (legacy === "granted" || legacy === "denied") {
+      writeCookie(legacy);
+      return legacy;
+    }
   } catch {
-    return null;
+    /* storage blocked */
   }
+  return null;
 }
 
 function writeChoice(choice: Choice) {
+  writeCookie(choice);
   try {
     localStorage.setItem(STORAGE_KEY, choice);
   } catch {
-    /* private mode: the choice just lasts for this page view */
+    /* private mode: the cookie still carries the choice */
   }
 }
 
@@ -79,6 +97,21 @@ export function Consent() {
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
   }, []);
+
+  // Funnel events on link clicks, only with consent and only for the tools that are configured. Links open in a
+  // new tab, so the page stays alive; `beacon` keeps the hit safe even if one opens in the same tab. No personal data.
+  useEffect(() => {
+    if (choice !== "granted") return;
+    const onClick = (e: MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+      if (!a) return;
+      const events = eventsForHref(a.href, atenda.signupUrl);
+      if (events.ga && gaId) window.gtag?.("event", events.ga, { transport_type: "beacon" });
+      if (events.pixel && pixelId) window.fbq?.("track", events.pixel);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [choice]);
 
   // The Pixel counts the first load by itself: report client-side navigation (/ <-> /atenda).
   useEffect(() => {

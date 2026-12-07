@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Manrope, JetBrains_Mono } from "next/font/google";
+import { Attribution } from "@/components/layout/Attribution";
 import { Consent } from "@/components/layout/Consent";
 import { measurementEnabled } from "@/lib/analytics";
 import { seo } from "@/content/seo";
@@ -56,6 +57,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-bg text-fg antialiased">
         {children}
+        <Attribution />
         {measurementEnabled ? <Consent /> : null}
       </body>
     </html>

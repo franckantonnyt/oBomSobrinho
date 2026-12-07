@@ -23,6 +23,7 @@ npm run build       # build de produção
 npm run start       # serve build
 npm run lint        # ESLint (next lint)
 npm run typecheck   # tsc --noEmit
+npm test            # vitest (testes puros de src/lib)
 npm run clean       # apaga .next + tsbuildinfo
 ```
 
@@ -154,6 +155,8 @@ Todas são `NEXT_PUBLIC_*` por design — site é estático, sem backend.
 - OG image por página: `src/app/opengraph-image.tsx` e `src/app/atenda/opengraph-image.tsx` (1200×630, geradas no build; copy em `src/content/seo.ts`)
 - JSON-LD em `src/lib/jsonLd.ts` (ProfessionalService na home, SoftwareApplication no /atenda, FAQPage nas duas, tudo derivado de `src/content`)
 - Medição (GA4 e Meta Pixel) só carrega depois do aceite no banner de cookies (`src/components/layout/Consent.tsx`) e só se `NEXT_PUBLIC_GA_ID` / `NEXT_PUBLIC_META_PIXEL_ID` existirem; sem IDs não há banner nem script
+- A escolha do banner é o cookie compartilhado `obs-consent` (`accepted`/`rejected`, `Domain=.obomsobrinho.com.br` em produção, host-only em localhost e previews, 180 dias, Lax, Secure em https), o mesmo que o app Atenda lê; o `localStorage` antigo (`granted`/`denied`) é lido uma vez e migrado. Regras em `src/lib/attribution.ts`
+- Funil site -> app: `components/layout/Attribution.tsx` (sempre montado, não depende de consentimento) repassa `utm_*`, `gclid` e `fbclid` (da URL atual ou da primeira entrada da sessão, em `sessionStorage`) para todo link ao `/cadastro` do app. Com consentimento, o clique nesse link envia GA4 `clique_testar_gratis` + Pixel `Lead`, e o clique em `wa.me` envia Pixel `Contact` (o `clique_whatsapp` do GA4 é derivado pelo próprio GA4, não enviar por código). Sem dado pessoal nos eventos
 - Lighthouse-alvo ≥95 em Performance/Accessibility/Best Practices/SEO
 - Foco visível com outline em accent (ver `globals.css`)
 - Navegação 100% por teclado; navbar com âncoras (`#servicos`, `#como-funciona`, `#faq`)
@@ -170,5 +173,5 @@ Todas são `NEXT_PUBLIC_*` por design — site é estático, sem backend.
 
 - `README.md` tem trechos desatualizados (cita `audience.ts`, `techStack.ts`, `Container.tsx`, `PhoneMockup`, `DashboardMockup` — nada disso existe mais). Este `CLAUDE.md` reflete o estado real.
 - Site é dark-only. Não há toggle de tema.
-- Não há testes automatizados configurados.
+- Testes: só `vitest`, para a lógica pura de `src/lib/*.test.ts`. O resto se prova no navegador.
 - Deploy alvo: Vercel (`vercel --prod`), mas qualquer host estático funciona.
