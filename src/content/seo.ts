@@ -12,7 +12,6 @@ export const seo = {
       lead: "Processos manuais criam gargalos.",
       accent: "Operações conectadas eliminam.",
       footnote: "Diagnóstico gratuito pelo WhatsApp",
-      headlineSize: 62,
     },
   },
 
@@ -23,7 +22,6 @@ export const seo = {
       lead: "A central inteligente do seu",
       accent: "WhatsApp.",
       footnote: "Teste grátis por 7 dias, sem cartão e sem reunião",
-      headlineSize: 84,
     },
   },
 

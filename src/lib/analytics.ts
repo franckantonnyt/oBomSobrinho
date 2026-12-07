@@ -18,7 +18,7 @@ export function gaInitScript(id: string): string {
   return `window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments);}
 window.gtag=gtag;
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
 gtag('js',new Date());
 gtag('consent','update',{analytics_storage:'granted'});
 gtag('config',${JSON.stringify(id)});`;

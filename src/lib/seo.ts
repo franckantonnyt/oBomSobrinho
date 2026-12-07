@@ -6,19 +6,20 @@ import { site } from "@/content/site";
  *  `opengraph-image.tsx` (file convention), which Twitter/X also reads. */
 export function pageMetadata({
   title,
-  socialTitle,
+  absoluteTitle,
   description,
   path,
 }: {
-  title: Metadata["title"];
-  /** Title shown on social cards (no site suffix). */
-  socialTitle: string;
+  /** Page title, also used on social cards. */
+  title: string;
+  /** Skip the "· OBS" suffix from the layout title template. */
+  absoluteTitle?: boolean;
   description: string;
   /** Route path, e.g. "/" or "/atenda". */
   path: string;
 }): Metadata {
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: { canonical: path },
     openGraph: {
@@ -26,9 +27,9 @@ export function pageMetadata({
       locale: "pt_BR",
       url: path,
       siteName: site.longName,
-      title: socialTitle,
+      title,
       description,
     },
-    twitter: { card: "summary_large_image", title: socialTitle, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }

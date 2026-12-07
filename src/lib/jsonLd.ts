@@ -1,11 +1,9 @@
 import { atenda } from "@/content/atenda";
+import type { FaqItem } from "@/content/faq";
 import { seo } from "@/content/seo";
 import { site } from "@/content/site";
 
 const CONTEXT = "https://schema.org";
-
-/** Answers may carry a `{link}` marker (see `content/faq.ts`); structured data wants plain text. */
-type FaqSource = { q: string; a: string; link?: { label: string } };
 
 export function professionalServiceJsonLd() {
   const b = seo.business;
@@ -64,7 +62,7 @@ export function softwareApplicationJsonLd() {
   };
 }
 
-export function faqPageJsonLd(items: readonly FaqSource[]) {
+export function faqPageJsonLd(items: readonly FaqItem[]) {
   return {
     "@context": CONTEXT,
     "@type": "FAQPage",
@@ -73,6 +71,7 @@ export function faqPageJsonLd(items: readonly FaqSource[]) {
       name: it.q,
       acceptedAnswer: {
         "@type": "Answer",
+        // Answers may carry a `{link}` marker (see `content/faq.ts`); structured data wants plain text.
         text: it.link ? it.a.replace("{link}", it.link.label) : it.a,
       },
     })),

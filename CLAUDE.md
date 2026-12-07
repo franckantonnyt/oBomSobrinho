@@ -152,7 +152,9 @@ Todas são `NEXT_PUBLIC_*` por design — site é estático, sem backend.
 - Metadata + OG/Twitter cards em `app/layout.tsx`
 - JSON-LD Organization injetado no `<body>` do layout
 - `sitemap.xml` e `robots.txt` gerados via `app/sitemap.ts` e `app/robots.ts`
-- OG image: `public/og-image.png` (1200×630)
+- OG image por página: `src/app/opengraph-image.tsx` e `src/app/atenda/opengraph-image.tsx` (1200×630, geradas no build; copy em `src/content/seo.ts`)
+- JSON-LD em `src/lib/jsonLd.ts` (ProfessionalService na home, SoftwareApplication no /atenda, FAQPage nas duas, tudo derivado de `src/content`)
+- Medição (GA4 e Meta Pixel) só carrega depois do aceite no banner de cookies (`src/components/layout/Consent.tsx`) e só se `NEXT_PUBLIC_GA_ID` / `NEXT_PUBLIC_META_PIXEL_ID` existirem; sem IDs não há banner nem script
 - Lighthouse-alvo ≥95 em Performance/Accessibility/Best Practices/SEO
 - Foco visível com outline em accent (ver `globals.css`)
 - Navegação 100% por teclado; navbar com âncoras (`#servicos`, `#como-funciona`, `#faq`)

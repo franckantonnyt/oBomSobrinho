@@ -1,29 +1,25 @@
-/* Cookie banner (shared by / and /atenda). Lives outside the `.obs` and `.atd` scopes, so it carries its own tokens. */
-.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;max-width:440px;padding:16px 18px 18px;border-radius:20px;background:rgba(14,12,26,.94);border:1px solid rgba(168,85,247,.35);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-family:var(--font-manrope),ui-sans-serif,system-ui,sans-serif;animation:consent-in .5s cubic-bezier(.22,1,.36,1) both}
-.consent-title{margin:0 0 4px;font:700 16px/1.25 var(--font-space-grotesk),var(--font-manrope),sans-serif;letter-spacing:-.01em}
-.consent-text{margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#b8b8c7}
+/* Cookie banner (shared by / and /atenda). Lives outside the `.obs` and `.atd` scopes, so it uses the global @theme tokens. */
+.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;max-width:440px;padding:12px 14px 14px;border-radius:18px;background:rgba(14,12,26,.94);border:1px solid var(--color-border-strong);box-shadow:0 24px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-family:var(--font-manrope),ui-sans-serif,system-ui,sans-serif;animation:consent-in .5s cubic-bezier(.22,1,.36,1) both}
+.consent-title{display:none;margin:0 0 4px;font:700 16px/1.25 var(--font-space-grotesk),var(--font-manrope),sans-serif;letter-spacing:-.01em}
+.consent-text{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--color-fg-muted)}
 .consent-actions{display:flex;gap:10px}
-.consent-btn{flex:1;cursor:pointer;border-radius:999px;padding:11px 16px;font:700 14.5px/1.2 var(--font-manrope),ui-sans-serif,system-ui,sans-serif;transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s,border-color .25s,box-shadow .25s}
+.consent-btn{flex:1;cursor:pointer;border-radius:999px;padding:9px 14px;font:700 14px/1.2 var(--font-manrope),ui-sans-serif,system-ui,sans-serif;transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s,border-color .25s,box-shadow .25s}
 .consent-btn:hover{transform:translateY(-2px)}
-.consent-yes{border:2px solid transparent;color:#0e0d14;background-image:linear-gradient(#fff,#fff),linear-gradient(90deg,#25d366,#a855f7,#8b46f6,#25d366);background-origin:border-box;background-clip:padding-box,border-box}
+.consent-yes{border:2px solid transparent;color:#0e0d14;background-image:linear-gradient(#fff,#fff),linear-gradient(90deg,var(--color-wa),var(--color-accent),var(--color-brand-400),var(--color-wa));background-origin:border-box;background-clip:padding-box,border-box}
 .consent-yes:hover{box-shadow:0 14px 36px -14px rgba(168,85,247,.6)}
-.consent-no{border:1px solid rgba(168,85,247,.35);background:rgba(255,255,255,.05);color:#fff}
-.consent-no:hover{border-color:#8b46f6;background:rgba(255,255,255,.1)}
-.consent-reopen{padding:0;border:0;background:none;cursor:pointer;font:inherit;color:#b8b8c7;transition:color .25s}
+.consent-no{border:1px solid var(--color-border-strong);background:rgba(255,255,255,.05);color:#fff}
+.consent-no:hover{border-color:var(--color-brand-400);background:rgba(255,255,255,.1)}
+.consent-reopen{padding:0;border:0;background:none;cursor:pointer;font:inherit;color:var(--color-fg-muted);transition:color .25s}
 .consent-reopen:hover{color:#fff}
 @keyframes consent-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @media (min-width:640px){
-  .consent{left:20px;right:auto;bottom:20px}
+  .consent{left:20px;right:auto;bottom:20px;padding:16px 18px 18px;border-radius:20px}
+  .consent-title{display:block}
+  .consent-text{margin-bottom:14px;font-size:13.5px;line-height:1.5}
+  .consent-btn{padding:11px 16px;font-size:14.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .consent{animation:none}
   .consent-btn,.consent-reopen{transition:none}
   .consent-btn:hover{transform:none}
-}
-/* Phones: slim bar so the hero buttons stay visible above it (title is dropped, the region keeps its aria-label). */
-@media (max-width:639px){
-  .consent{padding:12px 14px 14px;border-radius:18px}
-  .consent-title{display:none}
-  .consent-text{margin-bottom:10px;font-size:12.5px;line-height:1.45}
-  .consent-btn{padding:9px 14px;font-size:14px}
 }

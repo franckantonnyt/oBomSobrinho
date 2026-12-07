@@ -20,32 +20,34 @@ import { pageMetadata } from "@/lib/seo";
 import "./home.css";
 
 export const metadata = pageMetadata({
-  title: { absolute: seo.home.title },
-  socialTitle: seo.home.title,
+  title: seo.home.title,
+  absoluteTitle: true,
   description: seo.home.description,
   path: "/",
 });
 
 export default function HomePage() {
   return (
-    <PageShell scope="obs">
-      <Navbar />
-      <HomeEffects />
-      <FloatingCta />
-      <main id="main" className="obs-main">
-        <Hero />
-        <Manifesto />
-        <Bottlenecks />
-        <AiSection />
-        <Transformation />
-        <OperationFlow />
-        <HowItWorks />
-        <Faq />
-        <FinalCta />
-      </main>
-      <Footer />
+    <>
+      <PageShell scope="obs">
+        <Navbar />
+        <HomeEffects />
+        <FloatingCta />
+        <main id="main" className="obs-main">
+          <Hero />
+          <Manifesto />
+          <Bottlenecks />
+          <AiSection />
+          <Transformation />
+          <OperationFlow />
+          <HowItWorks />
+          <Faq />
+          <FinalCta />
+        </main>
+        <Footer />
+      </PageShell>
       <JsonLd data={professionalServiceJsonLd()} />
       <JsonLd data={faqPageJsonLd(faq.items)} />
-    </PageShell>
+    </>
   );
 }

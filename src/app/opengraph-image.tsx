@@ -6,5 +6,5 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export default function Image() {
-  return renderOgImage(seo.home.og);
+  return renderOgImage(seo.home.og, 62);
 }

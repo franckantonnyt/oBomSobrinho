@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ConsentReopen } from "@/components/layout/Consent";
+import { ConsentReopen } from "@/components/layout/ConsentReopen";
 import { Ico } from "@/components/ui/Ico";
 import { WordmarkParticles } from "@/components/visuals/WordmarkParticles";
 import { site } from "@/content/site";

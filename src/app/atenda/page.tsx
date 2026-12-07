@@ -18,7 +18,6 @@ import "./atenda.css";
 
 export const metadata = pageMetadata({
   title: atenda.meta.title,
-  socialTitle: atenda.meta.title,
   description: atenda.meta.description,
   path: "/atenda",
 });
@@ -26,50 +25,52 @@ export const metadata = pageMetadata({
 export default function AtendaPage() {
   const { call, teach, bento, plans, faq } = atenda;
   return (
-    <PageShell scope="atd">
-      <Navbar links={atenda.nav} cta={{ label: atenda.headerCta, href: atenda.signupUrl }} />
-      <main id="main" className="atd-main">
-        <Hero />
+    <>
+      <PageShell scope="atd">
+        <Navbar links={atenda.nav} cta={{ label: atenda.headerCta, href: atenda.signupUrl }} />
+        <main id="main" className="atd-main">
+          <Hero />
 
-        <section className="sec" id="te-chama">
-          <SectionHead kicker={call.kicker} title={call.title} text={call.text} />
-          <CallScene />
-        </section>
+          <section className="sec" id="te-chama">
+            <SectionHead kicker={call.kicker} title={call.title} text={call.text} />
+            <CallScene />
+          </section>
 
-        <section className="sec" id="ensina">
-          <div className="wrap2">
-            <SectionHead kicker={teach.kicker} title={teach.title} text={teach.text} />
-            <TeachScene />
-          </div>
-        </section>
+          <section className="sec" id="ensina">
+            <div className="wrap2">
+              <SectionHead kicker={teach.kicker} title={teach.title} text={teach.text} />
+              <TeachScene />
+            </div>
+          </section>
 
-        <section className="sec" id="organiza">
-          <div className="wrap2">
-            <SectionHead kicker={bento.kicker} title={bento.title} />
-            <Bento />
-          </div>
-        </section>
+          <section className="sec" id="organiza">
+            <div className="wrap2">
+              <SectionHead kicker={bento.kicker} title={bento.title} />
+              <Bento />
+            </div>
+          </section>
 
-        <section className="sec" id="planos">
-          <div className="wrap2">
-            <SectionHead kicker={plans.kicker} title={plans.title} />
-            <Plans />
-          </div>
-        </section>
+          <section className="sec" id="planos">
+            <div className="wrap2">
+              <SectionHead kicker={plans.kicker} title={plans.title} />
+              <Plans />
+            </div>
+          </section>
 
-        <section className="sec" id="duvidas">
-          <div className="wrap2">
-            <SectionHead kicker={faq.kicker} title={faq.title} />
-            <Faq />
-          </div>
-        </section>
+          <section className="sec" id="duvidas">
+            <div className="wrap2">
+              <SectionHead kicker={faq.kicker} title={faq.title} />
+              <Faq />
+            </div>
+          </section>
 
-        <Closing />
-        <Bridge />
-      </main>
-      <AtendaFooter />
+          <Closing />
+          <Bridge />
+        </main>
+        <AtendaFooter />
+      </PageShell>
       <JsonLd data={softwareApplicationJsonLd()} />
       <JsonLd data={faqPageJsonLd(faq.items)} />
-    </PageShell>
+    </>
   );
 }

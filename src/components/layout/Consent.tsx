@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { consent } from "@/content/consent";
-import { gaId, gaInitScript, measurementEnabled, pixelId, pixelInitScript } from "@/lib/analytics";
+import { gaId, gaInitScript, pixelId, pixelInitScript } from "@/lib/analytics";
 
 type Choice = "granted" | "denied";
 
 const STORAGE_KEY = "obs-consent";
-const OPEN_EVENT = "obs:consent-open";
 
 type Gtag = (command: "consent", action: "update", state: Record<string, string>) => void;
 type Fbq = (command: string, ...args: unknown[]) => void;
@@ -46,47 +45,38 @@ function syncLoadedTrackers(choice: Choice) {
 }
 
 /** Cookie banner (LGPD) plus the measurement scripts, shared by both pages.
- *  Nothing renders and nothing loads unless a GA4 or Meta Pixel ID is configured, and the trackers
- *  only load after the visitor accepts. */
+ *  The root layout mounts it only when a GA4 or Meta Pixel ID is configured, and the trackers only load after
+ *  the visitor accepts. Any element with `data-consent-open` (see `ConsentReopen`) reopens the banner. */
 export function Consent() {
   const [choice, setChoice] = useState<Choice | null>(null);
-  const [ready, setReady] = useState(false);
-  const [reopened, setReopened] = useState(false);
+  const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const firstPath = useRef<string | null>(null);
+  const prevPath = useRef(pathname);
 
   useEffect(() => {
-    if (!measurementEnabled) return;
-    setChoice(readChoice());
-    setReady(true);
-    const open = () => setReopened(true);
-    window.addEventListener(OPEN_EVENT, open);
-    return () => window.removeEventListener(OPEN_EVENT, open);
+    const saved = readChoice();
+    setChoice(saved);
+    setOpen(saved === null);
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest("[data-consent-open]")) setOpen(true);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
   }, []);
 
-  // The Pixel only counts the first load by itself: report client-side navigation (/ <-> /atenda).
+  // The Pixel counts the first load by itself: report client-side navigation (/ <-> /atenda).
   useEffect(() => {
-    if (firstPath.current === null) {
-      firstPath.current = pathname;
-      return;
-    }
-    if (choice === "granted" && firstPath.current !== pathname) {
-      firstPath.current = pathname;
-      window.fbq?.("track", "PageView");
-    }
+    if (prevPath.current === pathname) return;
+    prevPath.current = pathname;
+    if (choice === "granted") window.fbq?.("track", "PageView");
   }, [pathname, choice]);
-
-  const visible = ready && (choice === null || reopened);
 
   // Lets other fixed elements (the mobile floating CTA) sit above the banner.
   useEffect(() => {
     const root = document.documentElement;
     const box = boxRef.current;
-    if (!visible || !box) {
-      root.style.removeProperty("--consent-h");
-      return;
-    }
+    if (!open || !box) return;
     const paint = () => root.style.setProperty("--consent-h", `${box.offsetHeight + 12}px`);
     paint();
     const ro = new ResizeObserver(paint);
@@ -95,16 +85,14 @@ export function Consent() {
       ro.disconnect();
       root.style.removeProperty("--consent-h");
     };
-  }, [visible]);
+  }, [open]);
 
-  const decide = useCallback((next: Choice) => {
+  const decide = (next: Choice) => {
     writeChoice(next);
     setChoice(next);
-    setReopened(false);
+    setOpen(false);
     syncLoadedTrackers(next);
-  }, []);
-
-  if (!measurementEnabled) return null;
+  };
 
   return (
     <>
@@ -122,7 +110,7 @@ export function Consent() {
         </Script>
       ) : null}
 
-      {visible ? (
+      {open ? (
         <div ref={boxRef} className="consent" role="region" aria-label={consent.ariaLabel}>
           <p className="consent-title">{consent.title}</p>
           <p className="consent-text">{consent.text}</p>
@@ -137,17 +125,5 @@ export function Consent() {
         </div>
       ) : null}
     </>
-  );
-}
-
-/** Footer item that reopens the banner. Renders nothing when measurement is off. */
-export function ConsentReopen() {
-  if (!measurementEnabled) return null;
-  return (
-    <li>
-      <button type="button" className="consent-reopen" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))}>
-        {consent.reopen}
-      </button>
-    </li>
   );
 }

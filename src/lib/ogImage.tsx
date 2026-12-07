@@ -6,14 +6,14 @@ import { site } from "@/content/site";
 export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
 
-type OgCopy = { kicker: string; lead: string; accent: string; footnote: string; headlineSize: number };
+type OgCopy = { kicker: string; lead: string; accent: string; footnote: string };
 
 const root = process.cwd();
 const readAsset = (...parts: string[]) => readFile(join(root, ...parts));
 
 /** Brand social card: dark ground, the OBS mark, headline with the accent line in purple.
  *  Space Grotesk files live in `src/assets/fonts` (OFL) so the build never depends on the network. */
-export async function renderOgImage(copy: OgCopy) {
+export async function renderOgImage(copy: OgCopy, headlineSize: number) {
   const [bold, medium, logo] = await Promise.all([
     readAsset("src/assets/fonts/space-grotesk-latin-700-normal.woff"),
     readAsset("src/assets/fonts/space-grotesk-latin-500-normal.woff"),
@@ -47,7 +47,7 @@ export async function renderOgImage(copy: OgCopy) {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", fontSize: copy.headlineSize, fontWeight: 700, lineHeight: 1.06, letterSpacing: -2 }}>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: headlineSize, fontWeight: 700, lineHeight: 1.06, letterSpacing: -2 }}>
           <div style={{ display: "flex" }}>{copy.lead}</div>
           <div style={{ display: "flex", color: "#a855f7" }}>{copy.accent}</div>
         </div>
