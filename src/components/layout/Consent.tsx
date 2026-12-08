@@ -29,6 +29,18 @@ function writeCookie(choice: Choice) {
   document.cookie = buildConsentCookie(TO_VALUE[choice], location.hostname, location.protocol === "https:");
 }
 
+/** The old localStorage value only survives while the cookie cannot be written (cookies blocked). Once the cookie
+ *  holds the choice it is dropped, so a stale value can never bring back a consent that expired or that the
+ *  visitor changed in the app. */
+function syncLegacyChoice(choice: Choice) {
+  try {
+    if (parseConsentCookie(document.cookie)) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, choice);
+  } catch {
+    /* storage blocked */
+  }
+}
+
 /** The choice is the shared cookie `obs-consent` (site and app read the same one). Visitors from before it
  *  existed only have the old localStorage value: read it once and migrate it into the cookie. */
 function readChoice(): Choice | null {
@@ -38,6 +50,7 @@ function readChoice(): Choice | null {
     const legacy = localStorage.getItem(STORAGE_KEY);
     if (legacy === "granted" || legacy === "denied") {
       writeCookie(legacy);
+      syncLegacyChoice(legacy);
       return legacy;
     }
   } catch {
@@ -48,11 +61,7 @@ function readChoice(): Choice | null {
 
 function writeChoice(choice: Choice) {
   writeCookie(choice);
-  try {
-    localStorage.setItem(STORAGE_KEY, choice);
-  } catch {
-    /* private mode: the cookie still carries the choice */
-  }
+  syncLegacyChoice(choice);
 }
 
 /** Expires the cookies GA4 (`_ga`, `_ga_*`) and the Pixel (`_fbp`) already wrote, on the host and its parent domain. */

@@ -53,9 +53,19 @@ export function Attribution() {
 
     decorateAll();
 
-    // Links mount and unmount with the page (client navigation, scenes): keep them covered.
+    // Links mount and unmount with the page (client navigation, scenes): keep them covered. The scenes mutate the
+    // DOM all the time, so only a new link or an href change triggers a pass.
+    const touchesLinks = (records: MutationRecord[]) =>
+      records.some(
+        (r) =>
+          r.type === "attributes" ||
+          Array.from(r.addedNodes).some(
+            (n) => n instanceof Element && (n.matches("a[href]") || n.querySelector("a[href]") !== null),
+          ),
+      );
     let frame = 0;
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((records) => {
+      if (!touchesLinks(records)) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         decorateAll();
