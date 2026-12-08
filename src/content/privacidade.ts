@@ -58,7 +58,7 @@ export const privacidade = {
       id: "cookies",
       title: "Cookies e medição de visitas",
       body: [
-        { p: `Na primeira visita, o site pergunta se pode medir as visitas ("${consent.accept}" ou "${consent.reject}"). Sem o seu aceite, nenhuma ferramenta de medição é carregada e nenhum cookie de medição é gravado.` },
+        { p: `Na primeira visita, o site pergunta se pode medir as visitas ("${consent.accept}" ou "${consent.reject}"). Sem o seu aceite, nenhuma ferramenta de medição que usa cookies é carregada e nenhum cookie de medição é gravado.` },
         { p: "O que fica guardado para lembrar a sua escolha:" },
         {
           ul: [
@@ -74,6 +74,7 @@ export const privacidade = {
           ],
         },
         { p: "Para funcionar, essas ferramentas fazem o seu navegador se conectar aos servidores do Google (googletagmanager.com) e da Meta (connect.facebook.net), que recebem dados como o seu endereço IP, o tipo de navegador e as páginas visitadas, e podem tratá-los fora do Brasil, conforme a política de cada empresa. Se você recusar, nada disso é carregado." },
+        { p: "Além disso, contamos as visitas sem cookies e sem identificar você, com o Vercel Web Analytics. Contam-se apenas a página visitada, o site de origem, o país, o tipo de aparelho e o navegador. Essa contagem não depende da sua escolha acima e não grava nada no seu aparelho." },
         { p: "Como mudar a sua escolha:" },
         {
           ul: [
