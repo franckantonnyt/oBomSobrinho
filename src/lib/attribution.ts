@@ -1,7 +1,9 @@
+import { WHATSAPP_HOST } from "@/lib/whatsapp";
+
 /** Pure helpers for the site -> app funnel: forwarding of ad parameters, link events and the shared consent
  *  cookie. No DOM access here, so everything is unit-testable (see attribution.test.ts). */
 
-export const ATTRIBUTION_KEYS = [
+const ATTRIBUTION_KEYS = [
   "utm_source",
   "utm_medium",
   "utm_campaign",
@@ -42,22 +44,22 @@ function parse(href: string): URL | null {
   }
 }
 
-/** True when `href` points to the app signup (`signupUrl`), whatever its query string. */
-export function isSignupHref(href: string, signupUrl: string): boolean {
+/** `href` parsed, when it points to the app signup (`signupUrl`), whatever its query string; else null. */
+function parseSignupHref(href: string, signupUrl: string): URL | null {
   const a = parse(href);
   const b = parse(signupUrl);
-  return Boolean(a && b && sameTarget(a, b));
+  return a && b && sameTarget(a, b) ? a : null;
 }
 
-export function isWhatsAppHref(href: string): boolean {
-  return parse(href)?.hostname === "wa.me";
+function isWhatsAppHref(href: string): boolean {
+  return parse(href)?.hostname === WHATSAPP_HOST;
 }
 
 /** Adds the absent parameters to the signup link. Existing params of the link are kept and never overwritten;
  *  absent ones are not invented. Any other link comes back unchanged. */
 export function decorateSignupHref(href: string, signupUrl: string, attribution: Attribution): string {
-  if (!isSignupHref(href, signupUrl)) return href;
-  const url = new URL(href);
+  const url = parseSignupHref(href, signupUrl);
+  if (!url) return href;
   let changed = false;
   for (const key of ATTRIBUTION_KEYS) {
     const v = attribution[key];
@@ -69,18 +71,18 @@ export function decorateSignupHref(href: string, signupUrl: string, attribution:
   return changed ? url.toString() : href;
 }
 
-export type LinkEvents = { ga?: "clique_testar_gratis"; pixel?: "Lead" | "Contact" };
+type LinkEvents = { ga?: "clique_testar_gratis"; pixel?: "Lead" | "Contact" };
 
 /** What a click on `href` reports. `clique_whatsapp` is deliberately absent: GA4 derives it by itself. */
 export function eventsForHref(href: string, signupUrl: string): LinkEvents {
-  if (isSignupHref(href, signupUrl)) return { ga: "clique_testar_gratis", pixel: "Lead" };
+  if (parseSignupHref(href, signupUrl)) return { ga: "clique_testar_gratis", pixel: "Lead" };
   if (isWhatsAppHref(href)) return { pixel: "Contact" };
   return {};
 }
 
 /* Shared consent cookie (contract with the app): `obs-consent=accepted|rejected`. */
 
-export const CONSENT_COOKIE = "obs-consent";
+const CONSENT_COOKIE = "obs-consent";
 export type ConsentValue = "accepted" | "rejected";
 const ROOT_DOMAIN = "obomsobrinho.com.br";
 const MAX_AGE = 180 * 24 * 60 * 60;

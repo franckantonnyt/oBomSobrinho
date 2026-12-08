@@ -4,18 +4,18 @@ import { useEffect } from "react";
 import { atenda } from "@/content/atenda";
 import {
   decorateSignupHref,
-  isSignupHref,
   pickAttribution,
   resolveAttribution,
   type Attribution as AttributionParams,
 } from "@/lib/attribution";
 
+/** First landing of the session, kept as a query string (only the whitelisted params). */
 const STORAGE_KEY = "obs-attribution";
 
 function readFirstLanding(): AttributionParams | null {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
-    return raw ? (pickAttribution(new URLSearchParams(JSON.parse(raw) as Record<string, string>).toString())) : null;
+    return raw ? pickAttribution(raw) : null;
   } catch {
     return null;
   }
@@ -24,7 +24,7 @@ function readFirstLanding(): AttributionParams | null {
 function rememberFirstLanding(found: AttributionParams) {
   try {
     if (Object.keys(found).length > 0 && !sessionStorage.getItem(STORAGE_KEY)) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(found));
+      sessionStorage.setItem(STORAGE_KEY, new URLSearchParams(found).toString());
     }
   } catch {
     /* storage blocked: the current URL still works for this page view */
@@ -40,13 +40,16 @@ export function Attribution() {
 
     const attribution = () => resolveAttribution(location.search, readFirstLanding());
 
-    const decorate = (a: HTMLAnchorElement) => {
+    const decorate = (a: HTMLAnchorElement, params: AttributionParams) => {
       const raw = a.getAttribute("href");
-      if (!raw || !isSignupHref(raw, atenda.signupUrl)) return;
-      const next = decorateSignupHref(raw, atenda.signupUrl, attribution());
+      if (!raw) return;
+      const next = decorateSignupHref(raw, atenda.signupUrl, params);
       if (next !== raw) a.setAttribute("href", next);
     };
-    const decorateAll = () => document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach(decorate);
+    const decorateAll = () => {
+      const params = attribution();
+      document.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => decorate(a, params));
+    };
 
     decorateAll();
 
@@ -54,14 +57,17 @@ export function Attribution() {
     let frame = 0;
     const observer = new MutationObserver(() => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(decorateAll);
+      frame = requestAnimationFrame(() => {
+        decorateAll();
+        observer.takeRecords(); // our own href writes: already covered by the pass that made them
+      });
     });
     observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
 
     // Safety net: the link is final before the browser follows it, even on a middle click or "open in new tab".
     const onPointer = (e: Event) => {
       const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
-      if (a) decorate(a);
+      if (a) decorate(a, attribution());
     };
     const events = ["click", "auxclick", "contextmenu"] as const;
     events.forEach((n) => document.addEventListener(n, onPointer, true));

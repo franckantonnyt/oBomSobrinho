@@ -9,10 +9,13 @@ function getNumber(): string {
   return defaultWhatsAppNumber;
 }
 
+/** Host of every WhatsApp link the site builds (the click measurement keys on it). */
+export const WHATSAPP_HOST = "wa.me";
+
 export function buildWhatsAppUrl(message: string = DEFAULT_MESSAGE): string {
   const number = getNumber();
   const text = encodeURIComponent(message);
-  return `https://wa.me/${number}?text=${text}`;
+  return `https://${WHATSAPP_HOST}/${number}?text=${text}`;
 }
 
 export function getContactEmail(): string {
