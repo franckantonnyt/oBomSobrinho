@@ -114,26 +114,34 @@ describe("caretAfterMask (keeps the caret next to the same digit)", () => {
 });
 
 describe("formatBRLShort (the big yearly number)", () => {
-  it("shows reais under a thousand and thousands as 'mil'", () => {
+  it("shows reais under a thousand and thousands as 'mil', whole numbers only", () => {
     expect(formatBRLShort(900)).toBe("R$ 900");
     expect(formatBRLShort(1000)).toBe("R$ 1 mil");
     expect(formatBRLShort(432000)).toBe("R$ 432 mil");
-    expect(formatBRLShort(86400)).toBe("R$ 86,4 mil");
+    expect(formatBRLShort(86400)).toBe("R$ 86 mil");
+    expect(formatBRLShort(518400)).toBe("R$ 518 mil");
   });
 
-  it("shows millions with one decimal at most, singular and plural", () => {
+  it("shows millions and up as whole numbers, singular only for 1", () => {
     expect(formatBRLShort(1000000)).toBe("R$ 1 milhão");
-    expect(formatBRLShort(1200000)).toBe("R$ 1,2 milhão");
+    expect(formatBRLShort(1200000)).toBe("R$ 1 milhão");
+    expect(formatBRLShort(1500000)).toBe("R$ 2 milhões");
     expect(formatBRLShort(2000000)).toBe("R$ 2 milhões");
     expect(formatBRLShort(864000000)).toBe("R$ 864 milhões");
     expect(formatBRLShort(1_000_000_000)).toBe("R$ 1 bilhão");
-    expect(formatBRLShort(2_500_000_000)).toBe("R$ 2,5 bilhões");
-    expect(formatBRLShort(1_080_000_000_000)).toBe("R$ 1,1 trilhão");
+    expect(formatBRLShort(2_500_000_000)).toBe("R$ 3 bilhões");
+    expect(formatBRLShort(1_080_000_000_000)).toBe("R$ 1 trilhão");
   });
 
-  it("rolls 999,96 mil over to a million instead of '1.000 mil'", () => {
-    expect(formatBRLShort(999960)).toBe("R$ 1 milhão");
-    expect(formatBRLShort(999940)).toBe("R$ 999,9 mil");
+  it("never prints a decimal, even for in-between values", () => {
+    for (const n of [1499, 86_400, 172_800, 518_400, 604_800, 777_600_000, 1_234_567]) {
+      expect(formatBRLShort(n)).not.toMatch(/,/);
+    }
+  });
+
+  it("rolls 999,5 mil over to a million instead of '1000 mil'", () => {
+    expect(formatBRLShort(999500)).toBe("R$ 1 milhão");
+    expect(formatBRLShort(999499)).toBe("R$ 999 mil");
   });
 });
 

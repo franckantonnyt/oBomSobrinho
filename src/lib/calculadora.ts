@@ -76,21 +76,18 @@ const SCALES: { unit: number; one: string; many: string }[] = [
   { unit: 1e12, one: "trilhão", many: "trilhões" },
 ];
 
-/** The big yearly number (singular up to 1,9 of a unit, as is usual in pt-BR): "R$ 900", "R$ 432 mil", "R$ 86,4 mil",
- *  "R$ 1,2 milhão", "R$ 1,1 trilhão". One decimal at most, so it never grows past 16 characters. */
+/** The big yearly number, whole numbers only (singular only for 1): "R$ 900", "R$ 432 mil", "R$ 86 mil",
+ *  "R$ 1 milhão", "R$ 888 milhões". Never a decimal, so it is never longer than 14 characters. */
 export function formatBRLShort(n: number): string {
   if (n < 1000) return formatBRL(n);
   let i = 0;
-  let tenths = roundDiv(n * 10, SCALES[i].unit);
-  while (tenths >= 10_000 && i < SCALES.length - 1) {
+  let whole = roundDiv(n, SCALES[i].unit);
+  while (whole >= 1000 && i < SCALES.length - 1) {
     i += 1;
-    tenths = roundDiv(n * 10, SCALES[i].unit);
+    whole = roundDiv(n, SCALES[i].unit);
   }
-  const whole = Math.floor(tenths / 10);
-  const dec = tenths % 10;
-  const num = dec ? `${whole},${dec}` : String(whole);
   const s = SCALES[i];
-  return `R$ ${num} ${tenths < 20 ? s.one : s.many}`;
+  return `R$ ${whole} ${whole === 1 ? s.one : s.many}`;
 }
 
 /** Whole number within [1, max], or null (empty, not a number, zero or over the bound). */
