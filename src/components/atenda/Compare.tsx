@@ -1,90 +1,177 @@
 "use client";
 
-import type { ReactNode, Ref } from "react";
+import { useState } from "react";
 import { atenda } from "@/content/atenda";
-import { iaReplies, useLoopWhenVisible, useThread, type ThreadItem } from "@/lib/useScene";
+import { useLoopWhenVisible, useThread, type ThreadItem } from "@/lib/useScene";
 import { cn } from "@/lib/cn";
-import { ThreadView } from "./AppParts";
 
 const { compare } = atenda;
 
-/** "Hoje": a mensagem automática responde e a pessoa fica esperando. Parado, já no estado final. */
-const TODAY: ThreadItem[] = compare.today.messages.map((m, id) => ({ ...m, id }));
+/** Dois "vistos" azuis de mensagem lida, nas mensagens do cliente. */
+function Ticks() {
+  return (
+    <svg viewBox="0 0 26 18" aria-hidden>
+      <path
+        d="M1.5 9.5l4.5 4.5L14.5 4.5M9.5 13l1 1L19 4.5"
+        fill="none"
+        stroke="#53bdeb"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
-/** Moldura de um dos dois painéis: vidro, tela do app e o rótulo no topo. */
-function Panel({
-  label,
+function Bubble({ item }: { item: ThreadItem }) {
+  if (item.kind === "sys") return null;
+  const mine = item.kind === "cli";
+  return (
+    <div className={cn("wb", mine ? "out" : "in")}>
+      {item.text}
+      <span className="meta">
+        {item.time}
+        {mine ? <Ticks /> : null}
+      </span>
+    </div>
+  );
+}
+
+/** Tela de WhatsApp vista do celular do cliente: o cliente em verde, à direita; a empresa em branco, à esquerda. */
+function WaScreen({
   aria,
-  delay,
-  on,
-  innerRef,
-  children,
+  items,
+  fading,
+  typing,
+  dim,
+  badge,
+  badgeTone,
+  badgeOn,
 }: {
-  label: string;
   aria: string;
-  delay: string;
-  on?: boolean;
-  innerRef?: Ref<HTMLDivElement>;
-  children: ReactNode;
+  items: ThreadItem[];
+  fading: boolean;
+  typing: boolean;
+  dim: boolean;
+  badge: string;
+  badgeTone: "bad" | "good";
+  badgeOn: boolean;
 }) {
   return (
-    <div className="glass frame cmp-box" style={{ transitionDelay: delay }}>
-      <div ref={innerRef} className="app cmp-app" role="img" aria-label={aria}>
-        <section className="pane chat">
-          <div className={cn("cmp-h", on && "cmp-h-on")}>{label}</div>
-          {children}
-        </section>
+    <div className="glass frame cmp-box">
+      <div className="wam" role="img" aria-label={aria}>
+        <div className="wa-h">
+          <svg className="wa-back" viewBox="0 0 24 24" fill="#fff" aria-hidden>
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z" />
+          </svg>
+          <span className="wa-av" aria-hidden>
+            <svg viewBox="0 0 64 64">
+              <circle cx="32" cy="25" r="11" fill="#fff" />
+              <path d="M10 58c2-12 11-18 22-18s20 6 22 18z" fill="#fff" />
+            </svg>
+          </span>
+          <div className="wa-nm">
+            <b>{compare.contact}</b>
+            <small>{typing ? compare.typing : compare.online}</small>
+          </div>
+        </div>
+        <div className={cn("wa-body", dim && "dim")}>
+          <div className={cn("wa-thread", fading && "fading")}>
+            {items.map((it) => (
+              <Bubble key={it.id} item={it} />
+            ))}
+          </div>
+          <span className={cn("wa-badge", badgeTone, badgeOn && "show")}>{badge}</span>
+        </div>
+        <div className="wa-in" aria-hidden>
+          <span className="fld">{compare.field}</span>
+          <span className="mic" />
+        </div>
       </div>
     </div>
   );
 }
 
-function TodayPanel() {
-  const t = compare.today;
-  return (
-    <Panel label={t.label} aria={t.aria} delay="1.2s">
-      <ThreadView items={TODAY} fading={false} />
-      <p className="cmp-note">{t.note}</p>
-    </Panel>
-  );
-}
+/** As duas conversas no mesmo relógio: a pergunta chega nas duas, e o fim de cada lado é o contraste.
+ *  Em loop só enquanto visível; com movimento reduzido mostra os dois estados finais. */
+export function Compare() {
+  const today = useThread();
+  const withAtenda = useThread();
+  const [typing, setTyping] = useState(false);
+  const [badgeToday, setBadgeToday] = useState(false);
+  const [badgeWith, setBadgeWith] = useState(false);
 
-/** "Com o Atenda": as 4 mensagens entram em sequência e a cena termina em "Marcado". Em loop só enquanto visível. */
-function WithAtendaPanel() {
-  const w = compare.withAtenda;
-  const thread = useThread();
   const ref = useLoopWhenVisible<HTMLDivElement>(async (wait, reduce) => {
-    const [ask, offer, pick, done] = w.messages;
-    await wait(700);
-    thread.push({ kind: "cli", text: ask.text, time: ask.time });
-    await wait(800);
-    await iaReplies(thread, wait, offer.text, offer.time);
-    await wait(1200);
-    thread.push({ kind: "cli", text: pick.text, time: pick.time });
-    await wait(800);
-    await iaReplies(thread, wait, done.text, done.time);
-    await wait(4200);
+    const [q, auto, again] = compare.today.messages;
+    const [, offer, pick, done] = compare.withAtenda.messages;
+    // Tempos absolutos (ms) numa só linha do tempo, para os dois lados andarem juntos.
+    let t = 0;
+    const at = async (ms: number) => {
+      await wait(ms - t);
+      t = ms;
+    };
+
+    await at(700);
+    today.push(q);
+    withAtenda.push(q);
+    await at(1500);
+    today.push(auto); // a mensagem automática responde na hora
+    setTyping(true); // e o Atenda começa a escrever
+    await at(2700);
+    setTyping(false);
+    withAtenda.push(offer);
+    await at(3000);
+    today.push(again);
+    await at(3900);
+    withAtenda.push(pick);
+    await at(4400);
+    setBadgeToday(true); // o lado de hoje escurece e o selo vermelho cai
+    setTyping(true);
+    await at(5400);
+    setTyping(false);
+    withAtenda.push(done);
+    await at(6000);
+    setBadgeWith(true);
+    await at(10500);
     if (reduce) return;
-    await thread.fadeClear(wait);
-    await wait(600);
+    await Promise.all([today.fadeClear(wait), withAtenda.fadeClear(wait)]);
+    setBadgeToday(false);
+    setBadgeWith(false);
+    await wait(500);
   });
 
-  return (
-    <Panel label={w.label} aria={w.aria} delay="1.35s" on innerRef={ref}>
-      <ThreadView items={thread.items} fading={thread.fading} />
-    </Panel>
-  );
-}
-
-export function Compare() {
   return (
     <div className="cmp">
       <p className="cmp-cap rise" style={{ transitionDelay: "1.1s" }}>
         {compare.caption}
       </p>
-      <div className="cmp-grid">
-        <TodayPanel />
-        <WithAtendaPanel />
+      <div className="cmp-grid" ref={ref}>
+        <div className="cmp-col">
+          <div className="cmp-h">{compare.today.label}</div>
+          <WaScreen
+            aria={compare.today.aria}
+            items={today.items}
+            fading={today.fading}
+            typing={false}
+            dim={badgeToday}
+            badge={compare.today.badge}
+            badgeTone="bad"
+            badgeOn={badgeToday}
+          />
+        </div>
+        <div className="cmp-col">
+          <div className="cmp-h cmp-h-on">{compare.withAtenda.label}</div>
+          <WaScreen
+            aria={compare.withAtenda.aria}
+            items={withAtenda.items}
+            fading={withAtenda.fading}
+            typing={typing}
+            dim={false}
+            badge={compare.withAtenda.badge}
+            badgeTone="good"
+            badgeOn={badgeWith}
+          />
+        </div>
       </div>
     </div>
   );

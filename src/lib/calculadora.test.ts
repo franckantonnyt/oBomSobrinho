@@ -2,90 +2,60 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_PEOPLE,
   MAX_TICKET,
+  caretAfterMask,
   estimateLoss,
   formatBRL,
+  formatBRLShort,
   maskDigits,
   maskTicket,
   monthlyPeople,
   parsePeople,
   parseTicket,
   parseWhole,
+  stepPeople,
 } from "@/lib/calculadora";
 
-describe("monthlyPeople (day x 30, week x 4.3, month x 1)", () => {
-  it("converts each period to a month", () => {
-    expect(monthlyPeople(20, "day")).toBe(600);
-    expect(monthlyPeople(20, "week")).toBe(86);
-    expect(monthlyPeople(20, "month")).toBe(20);
-  });
-
-  it("is exact where a float 7 * 4.3 would drift", () => {
-    expect(monthlyPeople(7, "week")).toBeCloseTo(30.1, 10);
-    expect(monthlyPeople(10, "week")).toBe(43);
+describe("monthlyPeople (per day x 30)", () => {
+  it("converts the daily count to a month", () => {
+    expect(monthlyPeople(20)).toBe(600);
+    expect(monthlyPeople(1)).toBe(30);
   });
 });
 
-describe("estimateLoss", () => {
-  it("reproduces the reference case: 20 a day, half, R$ 400", () => {
-    expect(estimateLoss({ people: 20, period: "day", share: "half", ticket: 400 })).toEqual({
+describe("estimateLoss (people x 30 x share/10 x 0.3 x ticket)", () => {
+  it("reproduces the reference case: 20 a day, 5 of 10, R$ 400", () => {
+    expect(estimateLoss({ people: 20, share: 5, ticket: 400 })).toEqual({
       monthlyPeople: 600,
-      clientsLow: 60,
-      clientsHigh: 120,
-      monthLow: 24000,
-      monthHigh: 48000,
-      yearLow: 288000,
-      yearHigh: 576000,
+      clients: 90,
+      month: 36000,
+      year: 432000,
     });
   });
 
-  it("converts week and month the same way", () => {
-    // 20 a week: 86 a month, half = 43, 20% = 8.6 -> 9, 40% = 17.2 -> 17
-    const week = estimateLoss({ people: 20, period: "week", share: "half", ticket: 400 });
-    expect(week).toMatchObject({ monthlyPeople: 86, clientsLow: 9, clientsHigh: 17, monthLow: 3600, monthHigh: 6800 });
-    // 20 a month: 20, half = 10, 20% = 2, 40% = 4
-    const month = estimateLoss({ people: 20, period: "month", share: "half", ticket: 400 });
-    expect(month).toMatchObject({ monthlyPeople: 20, clientsLow: 2, clientsHigh: 4, monthLow: 800, monthHigh: 1600 });
-  });
-
-  it("uses 25%, 50% and 75% for few, half and most", () => {
-    const base = { people: 100, period: "month" as const, ticket: 100 };
-    expect(estimateLoss({ ...base, share: "few" })).toMatchObject({ clientsLow: 5, clientsHigh: 10 });
-    expect(estimateLoss({ ...base, share: "half" })).toMatchObject({ clientsLow: 10, clientsHigh: 20 });
-    expect(estimateLoss({ ...base, share: "most" })).toMatchObject({ clientsLow: 15, clientsHigh: 30 });
+  it("scales with the slider from 1 to 10", () => {
+    expect(estimateLoss({ people: 20, share: 1, ticket: 400 })).toMatchObject({ clients: 18, month: 7200, year: 86400 });
+    expect(estimateLoss({ people: 20, share: 10, ticket: 400 })).toMatchObject({ clients: 180, month: 72000, year: 864000 });
   });
 
   it("rounds half up on an exact tie instead of trusting a float", () => {
-    // 5 people, most (75%), 40% = 1.5 -> 2 ; 25 people, half, 20% = 2.5 -> 3
-    expect(estimateLoss({ people: 5, period: "month", share: "most", ticket: 10 })).toMatchObject({ clientsHigh: 2 });
-    expect(estimateLoss({ people: 25, period: "month", share: "half", ticket: 10 })).toMatchObject({ clientsLow: 3 });
+    // 5 a day, share 1: 150 x 0.1 x 0.3 = 4.5 -> 5 ; 5 a day, share 3: 150 x 0.3 x 0.3 = 13.5 -> 14
+    expect(estimateLoss({ people: 5, share: 1, ticket: 10 })).toMatchObject({ clients: 5 });
+    expect(estimateLoss({ people: 5, share: 3, ticket: 10 })).toMatchObject({ clients: 14 });
+  });
+
+  it("never reports zero clients for a usable input", () => {
+    // the smallest case: 1 a day, share 1: 30 x 0.1 x 0.3 = 0.9 -> 1
+    expect(estimateLoss({ people: 1, share: 1, ticket: 400 })).toMatchObject({ clients: 1, month: 400 });
   });
 
   it("year is month x 12", () => {
-    const r = estimateLoss({ people: 37, period: "week", share: "most", ticket: 250 });
+    const r = estimateLoss({ people: 37, share: 7, ticket: 250 });
     expect(r).not.toBeNull();
-    expect(r!.yearLow).toBe(r!.monthLow * 12);
-    expect(r!.yearHigh).toBe(r!.monthHigh * 12);
-  });
-
-  it("never reports a range that starts at zero clients", () => {
-    // 1 person a month, few: 0.25 * 0.4 = 0.1 client -> both ends round to 0
-    expect(estimateLoss({ people: 1, period: "month", share: "few", ticket: 400 })).toBeNull();
-    // 7 people a month, few: 1.75 * 0.2 = 0.35 -> 0 and 1.75 * 0.4 = 0.7 -> 1: the low end is still 0
-    expect(estimateLoss({ people: 7, period: "month", share: "few", ticket: 400 })).toBeNull();
-  });
-
-  it("can return the same number of clients at both ends", () => {
-    // 6 people a month, half: 3 * 0.2 = 0.6 -> 1 and 3 * 0.4 = 1.2 -> 1
-    expect(estimateLoss({ people: 6, period: "month", share: "half", ticket: 400 })).toMatchObject({
-      clientsLow: 1,
-      clientsHigh: 1,
-      monthLow: 400,
-      monthHigh: 400,
-    });
+    expect(r!.year).toBe(r!.month * 12);
   });
 
   it("rejects what is not a usable number", () => {
-    const ok = { period: "day" as const, share: "half" as const };
+    const ok = { share: 5 };
     expect(estimateLoss({ ...ok, people: 0, ticket: 400 })).toBeNull();
     expect(estimateLoss({ ...ok, people: 20, ticket: 0 })).toBeNull();
     expect(estimateLoss({ ...ok, people: -5, ticket: 400 })).toBeNull();
@@ -95,12 +65,72 @@ describe("estimateLoss", () => {
     expect(estimateLoss({ ...ok, people: 20, ticket: Number.NaN })).toBeNull();
     expect(estimateLoss({ ...ok, people: MAX_PEOPLE + 1, ticket: 400 })).toBeNull();
     expect(estimateLoss({ ...ok, people: 20, ticket: MAX_TICKET + 1 })).toBeNull();
+    expect(estimateLoss({ people: 20, share: 0, ticket: 400 })).toBeNull();
+    expect(estimateLoss({ people: 20, share: 11, ticket: 400 })).toBeNull();
+    expect(estimateLoss({ people: 20, share: 2.5, ticket: 400 })).toBeNull();
   });
 
   it("accepts the upper bounds and stays an exact integer", () => {
-    const r = estimateLoss({ people: MAX_PEOPLE, period: "day", share: "most", ticket: MAX_TICKET });
+    const r = estimateLoss({ people: MAX_PEOPLE, share: 10, ticket: MAX_TICKET });
     expect(r).not.toBeNull();
-    expect(Number.isSafeInteger(r!.yearHigh)).toBe(true);
+    expect(Number.isSafeInteger(r!.year)).toBe(true);
+  });
+});
+
+describe("stepPeople (the - and + buttons)", () => {
+  it("adds and subtracts one inside the bounds", () => {
+    expect(stepPeople("20", 1)).toBe("21");
+    expect(stepPeople("20", -1)).toBe("19");
+    expect(stepPeople("1", -1)).toBe("1");
+    expect(stepPeople(String(MAX_PEOPLE), 1)).toBe(String(MAX_PEOPLE));
+  });
+
+  it("starts from 1 when the field is empty or unusable", () => {
+    expect(stepPeople("", 1)).toBe("1");
+    expect(stepPeople("abc", 1)).toBe("1");
+    expect(stepPeople("", -1)).toBe("1");
+  });
+});
+
+describe("caretAfterMask (keeps the caret next to the same digit)", () => {
+  it("stays after the same digit when the mask adds a dot", () => {
+    // typed a digit into "R$ 1.500": raw "R$ 1.5200", caret after the 4th digit (8) -> masked "R$ 15.200", still after the 4th digit (8)
+    expect(caretAfterMask("R$ 1.5200", 8, "R$ 15.200")).toBe(8);
+    // raw "R$ 1500", caret after the 1 (4) -> "R$ 1.500", still after the 1
+    expect(caretAfterMask("R$ 1500", 4, "R$ 1.500")).toBe(4);
+    // caret after the 5 of "R$ 1500" (5) -> "R$ 1.5|00" (6)
+    expect(caretAfterMask("R$ 1500", 5, "R$ 1.500")).toBe(6);
+  });
+
+  it("puts the caret at the end when it was at the end", () => {
+    expect(caretAfterMask("R$ 4000", 7, "R$ 4.000")).toBe(8);
+    expect(caretAfterMask("12", 2, "12")).toBe(2);
+  });
+
+  it("handles an emptied field", () => {
+    expect(caretAfterMask("", 0, "")).toBe(0);
+    expect(caretAfterMask("R$ ", 3, "")).toBe(0);
+  });
+});
+
+describe("formatBRLShort (the big yearly number)", () => {
+  it("shows reais under a thousand and thousands as 'mil'", () => {
+    expect(formatBRLShort(900)).toBe("R$ 900");
+    expect(formatBRLShort(1000)).toBe("R$ 1 mil");
+    expect(formatBRLShort(432000)).toBe("R$ 432 mil");
+    expect(formatBRLShort(86400)).toBe("R$ 86,4 mil");
+  });
+
+  it("shows millions with one decimal at most, singular and plural", () => {
+    expect(formatBRLShort(1000000)).toBe("R$ 1 milhão");
+    expect(formatBRLShort(1200000)).toBe("R$ 1,2 milhão");
+    expect(formatBRLShort(2000000)).toBe("R$ 2 milhões");
+    expect(formatBRLShort(864000000)).toBe("R$ 864 milhões");
+  });
+
+  it("rolls 999,96 mil over to a million instead of '1.000 mil'", () => {
+    expect(formatBRLShort(999960)).toBe("R$ 1 milhão");
+    expect(formatBRLShort(999940)).toBe("R$ 999,9 mil");
   });
 });
 

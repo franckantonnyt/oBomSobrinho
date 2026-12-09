@@ -5,7 +5,7 @@ import { motion, useInView, useScroll, useTransform, type MotionValue } from "fr
 import { cn } from "@/lib/cn";
 
 /** true depois que o elemento aparece na tela (uma vez). Mesmo gatilho de todas as entradas da página. */
-function useRevealed(ref: RefObject<Element | null>) {
+export function useRevealed(ref: RefObject<Element | null>) {
   return useInView(ref, { once: true, amount: 0.2 });
 }
 
@@ -60,10 +60,11 @@ export function RevealWords({ text, className }: { text: string; className?: str
   );
 }
 
-/** Cabeçalho padrão de seção: título que acende e texto. */
-export function SectionHead({ id, title, text }: { id?: string; title: string; text?: string }) {
+/** Cabeçalho padrão de seção: kicker, título que acende e texto. */
+export function SectionHead({ id, kicker, title, text }: { id?: string; kicker?: string; title: string; text?: string }) {
   return (
     <div className="head" id={id}>
+      {kicker ? <Reveal className="kicker">{kicker}</Reveal> : null}
       <RevealWords text={title} />
       {text ? <Reveal as="p">{text}</Reveal> : null}
     </div>

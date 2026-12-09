@@ -218,20 +218,20 @@ export function CallScene() {
       </div>
 
       <div className="progress" role="group" aria-label="Passos">
-        {call.steps.map((label, i) => (
+        {call.steps.map((st, i) => (
           <button
-            key={label}
+            key={st.who}
             type="button"
             className={cn("st", step === i + 1 && "on", step > i + 1 && "done")}
             aria-current={step === i + 1 ? "step" : undefined}
             onClick={() => goto(i + 1)}
           >
             <i />
-            {label}
+            <span className="who">{st.who}:</span>
+            <span className="say">{`"${st.say}"`}</span>
           </button>
         ))}
       </div>
-      <p className="fecho">{call.close}</p>
     </>
   );
 }

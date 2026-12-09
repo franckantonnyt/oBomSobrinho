@@ -1,26 +1,32 @@
-/** Página do Atenda (/atenda): toda a copy da página mora aqui. Texto da versão v7, aprovada em 2026-12-09.
+/** Página do Atenda (/atenda): toda a copy da página mora aqui. Texto da versão v7.1, aprovada em 2026-12-09.
  *  Nomes das pessoas das cenas são fictícios. Nunca travessão nos textos. */
-
-import type { Period, Share } from "@/lib/calculadora";
 
 export type AtendaFaq = { q: string; a: string };
 
 export type AtendaPlan = {
   name: string;
+  badge: string;
+  who: string;
   price: number;
-  /** "1 pessoa da equipe · até 400 conversas por mês". */
-  line: string;
+  clients: number;
+  seats: number;
+  seatsLabel: string;
+  /** Linhas que o plano não inclui aparecem apagadas. */
+  rows: { label: string; on: boolean }[];
   highlight?: boolean;
+  cta: string;
 };
 
 export type AtendaMsg = { kind: "cli" | "ia" | "auto"; text: string; time: string };
 
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-
-const plans: AtendaPlan[] = [
-  { name: "Essencial", price: 197, line: "1 pessoa da equipe · até 400 conversas por mês" },
-  { name: "Profissional", price: 347, line: "3 pessoas · até 1.000 conversas", highlight: true },
-  { name: "Avançado", price: 597, line: "6 pessoas · até 3.000 conversas" },
+const TRANSFER = "Transferir conversas entre atendentes";
+const OBS_SETUP = "Montagem do agente com a OBS";
+const rows = (setup: boolean) => [
+  { label: TRANSFER, on: true },
+  { label: OBS_SETUP, on: setup },
+  { label: "IA que responde só com o que você ensinou", on: true },
+  { label: "Pedido de ajuda com aviso no seu WhatsApp", on: true },
+  { label: "Pipeline e Painel do atendimento", on: true },
 ];
 
 export const atenda = {
@@ -31,6 +37,11 @@ export const atenda = {
   /** Botão do cabeçalho nesta página (no lugar do "Diagnóstico gratuito"). */
   headerCta: "Testar grátis",
 
+  /** Âncoras da página. Os ids antigos (te-chama, ensina, organiza) seguem valendo para links já publicados. */
+  anchors: { how: "como-funciona", calc: "calculadora", plans: "planos", faq: "duvidas", more: "organiza" },
+  /** Ids que existiam antes da v7 e agora apontam para a seção mais próxima. */
+  legacyAnchors: { call: ["te-chama", "ensina"] },
+
   /** Menu do cabeçalho nesta página: só âncoras da própria página. */
   nav: [
     { label: "Como funciona", href: "#como-funciona" },
@@ -40,9 +51,9 @@ export const atenda = {
   ],
 
   meta: {
-    title: "Atenda: a central inteligente do seu WhatsApp",
+    title: "Atenda: atendimento no WhatsApp que responde e agenda",
     description:
-      "O Atenda atende, qualifica e organiza cada cliente do seu WhatsApp até a venda. Teste grátis por 7 dias, sem cartão e sem reunião.",
+      "A mensagem automática responde, mas não atende. O Atenda conduz a conversa no WhatsApp, agenda horários e confirma com você o que não sabe. 7 dias grátis.",
   },
 
   /** 1. Primeira tela. */
@@ -53,15 +64,18 @@ export const atenda = {
       "O Atenda conduz a conversa e agenda horários com base no que você ensinou. O que não sabe, confirma com você antes de responder.",
     primaryCta: "Testar grátis por 7 dias",
     calcLink: "Ver quanto sua empresa pode estar deixando de faturar",
-    micro: "Sem cartão. Seu número de sempre.",
   },
 
-  /** Os dois painéis lado a lado, logo abaixo do título. */
+  /** Os dois celulares lado a lado, logo abaixo do título. Conversa ilustrativa. */
   compare: {
     caption: "A mensagem automática responde. Mas não atende.",
+    contact: "Sua empresa",
+    online: "online",
+    typing: "digitando...",
+    field: "Mensagem",
     today: {
       label: "Hoje",
-      aria: "Conversa de hoje: a mensagem automática responde e a pessoa fica esperando",
+      aria: "Conversa de hoje: a mensagem automática responde e o cliente fica sem resposta até de manhã",
       messages: [
         { kind: "cli", text: "Oi, vocês atendem amanhã cedo?", time: "21:12" },
         {
@@ -71,7 +85,7 @@ export const atenda = {
         },
         { kind: "cli", text: "??", time: "22:30" },
       ] as AtendaMsg[],
-      note: "Resposta de verdade: 8:40 do dia seguinte.",
+      badge: "Cliente sem resposta até 8:40",
     },
     withAtenda: {
       label: "Com o Atenda",
@@ -82,6 +96,7 @@ export const atenda = {
         { kind: "cli", text: "9h", time: "21:13" },
         { kind: "ia", text: "Marcado: amanhã às 9h. Te espero!", time: "21:13" },
       ] as AtendaMsg[],
+      badge: "Horário marcado às 21:13",
     },
   },
 
@@ -94,8 +109,9 @@ export const atenda = {
 
   /** 2. A cena: o cliente pede urgência, o Atenda chama o dono e responde com a orientação dele. */
   call: {
+    kicker: "Pedidos de ajuda",
     title: "Ele não inventa. Ele te chama.",
-    close: "Ele responde o que sabe na hora. O que não sabe, confirma com você antes de responder.",
+    text: "Quando a IA não sabe, ela não inventa. Avisa o cliente, abre um pedido e manda um aviso para o seu WhatsApp. Você orienta em uma frase e ela responde.",
     ariaChat: "Demonstração: o Atenda pede ajuda, você orienta e ele responde",
     ariaPhone: "Celular do dono recebendo o aviso",
     customer: { initials: "AP", name: "Ana Paula", phone: "+55 (11) 95555-0102", tone: { bg: "#fde7ef", fg: "#9d2457" } },
@@ -126,60 +142,38 @@ export const atenda = {
       opened: "PEDIDO DE AJUDA ABERTO",
       resolved: "PEDIDO RESOLVIDO",
     },
+    /** Cada passo: o quem e o que foi dito. O aviso chega no WhatsApp; a resposta sai pelo app ("Orientar a IA"). */
     steps: [
-      'O cliente: "Consegue me atender hoje ainda? É urgente."',
-      'O Atenda: "Vou ver com o responsável agora e já te falo."',
-      'Seu celular vibra: "Pediram sua ajuda: atendimento hoje, urgente."',
-      'Você responde numa frase: "Encaixa às 17h."',
-      'O cliente recebe: "Conseguimos às 17h. Pode ser?"',
+      { who: "O cliente", say: "Consegue me atender hoje ainda? É urgente." },
+      { who: "O Atenda", say: "Vou ver com o responsável agora e já te falo." },
+      { who: "O aviso chega no seu WhatsApp", say: "Pediram sua ajuda: atendimento hoje, urgente." },
+      { who: "Você responde no Atenda, numa frase", say: "Encaixa às 17h." },
+      { who: "O cliente recebe", say: "Conseguimos às 17h. Pode ser?" },
     ],
   },
 
-  /** 3. Como começa. */
-  start: {
-    title: "Funciona no WhatsApp que você já usa.",
-    text: "Você conecta lendo um QR code. Seu número continua o mesmo.",
-    cta: "Testar grátis por 7 dias",
-    micro: "Sem cartão",
-  },
-
-  /** 4. Calculadora. A conta mora em `lib/calculadora.ts`; aqui só os textos. */
+  /** 3. Calculadora. A conta mora em `lib/calculadora.ts`; aqui só os textos. */
   calc: {
     title: "Quanto sua empresa pode estar deixando de faturar?",
-    defaults: { people: 20, period: "day" as Period, share: "half" as Share, ticket: 400 },
+    defaults: { people: 20, share: 5, ticket: 400 },
     q1: "Quantas pessoas novas chamam no seu WhatsApp?",
-    periods: [
-      { key: "day", label: "por dia" },
-      { key: "week", label: "por semana" },
-      { key: "month", label: "por mês" },
-    ] as { key: Period; label: string }[],
-    q2: "Em média, quantas ficam só na mensagem automática ou sem resposta na hora?",
-    shares: [
-      { key: "few", label: "poucas" },
-      { key: "half", label: "metade" },
-      { key: "most", label: "a maioria" },
-    ] as { key: Share; label: string }[],
-    q3: "Quanto vale um cliente novo para você, em média?",
+    perDay: "por dia",
+    less: "Menos uma pessoa por dia",
+    more: "Mais uma pessoa por dia",
+    q2: "De cada 10 que chamam, quantas ficam só na mensagem automática?",
+    /** Valor do controle deslizante, lido por quem usa leitor de tela. */
+    shareValue: (n: number) => `${n} de 10`,
+    q3: "Quanto um cliente costuma gastar com você?",
     result: {
-      lead: "Pela sua conta, sua empresa pode estar deixando de faturar",
-      month: (low: string, high: string) => (low === high ? `cerca de ${low} por mês` : `entre ${low} e ${high} por mês`),
-      clients: (low: number, high: number) =>
-        low === high
-          ? `${low} ${plural(low, "cliente que pode ter fechado", "clientes que podem ter fechado")} em outro lugar`
-          : `de ${low} a ${high} clientes que podem ter fechado em outro lugar`,
-      yearLabel: "No ano",
-      year: (low: string, high: string) => (low === high ? `cerca de ${low}` : `entre ${low} e ${high}`),
-      costLabel: "O Atenda custa",
-      cost: (price: string) => `a partir de ${price} por mês`,
+      label: "Por ano, sua empresa pode estar deixando de faturar",
+      month: (amount: string) => `${amount} por mês`,
       cta: "Testar grátis por 7 dias",
-      disclaimer: "Estimativa com os seus números, não promessa.",
     },
-    /** Avisos de campo (texto de interface, não da copy v7). */
+    /** Avisos de campo (texto de interface, não da copy). */
     hints: {
       people: "Digite um número inteiro, de 1 a 10.000.",
       ticket: "Digite um valor de R$ 1 a R$ 1.000.000.",
-      waiting: "Preencha as três perguntas para ver a estimativa.",
-      tooFew: "Com tão poucas pessoas, a estimativa fica abaixo de 1 cliente por mês.",
+      waiting: "Preencha as perguntas para ver a estimativa.",
     },
     sources: [
       {
@@ -192,61 +186,122 @@ export const atenda = {
       },
     ],
     sourceLabel: "fonte",
-    how: {
-      summary: "Como a conta é feita",
-      text: "Pessoas novas que chamam no mês × parte que só recebe a mensagem automática (poucas = 25%, metade = 50%, a maioria = 75%) × valor de um cliente novo. A conta considera que, de cada 10 pessoas que só recebem a mensagem automática, de 2 a 4 compram em outro lugar. É uma estimativa com os seus números, não uma promessa.",
-    },
   },
 
-  /** 5. O que muda na sua semana. */
-  week: {
-    label: "O que muda na sua semana",
-    cards: [
-      {
-        title: "Ninguém sem resposta.",
-        text: "Responde na hora, de noite e no fim de semana, e entende áudio.",
-      },
+  /** Bento: Pipeline, Painel, Equipe, Seu número de sempre. */
+  bento: {
+    kicker: "Organização",
+    title: "E o resto do dia a dia, no lugar.",
+    pipeline: {
+      title: "Cada cliente no lugar certo.",
+      text: "O card do cliente anda no Pipeline conforme a conversa avança.",
+      columns: [
+        { name: "NOVO", cards: [{ name: "+55 (11) 95555-0104", note: "Veio pelo QR code" }] },
+        { name: "QUALIFICADO", cards: [{ name: "Marcos Ribeiro", note: "Pacote de laser" }] },
+        { name: "AGUARDANDO", cards: [{ name: "Ana Paula", note: "Valor do laser" }] },
+        { name: "FECHADO", cards: [{ name: "Carla Souza", note: "Drenagem" }] },
+      ],
+      moving: { name: "Juliana Costa", note: "Peeling" },
+    },
+    panel: {
+      title: "Você sabe o que aconteceu.",
+      text: "O Painel mostra o que a IA resolveu, até fora do horário.",
+      // Número fictício, só para a cena.
+      value: 214,
+      label: "mensagens respondidas fora do horário neste mês",
+      bars: [35, 52, 44, 68, 58, 80, 100],
+    },
+    team: {
+      title: "Você entra quando quiser.",
+      text: "Assuma a conversa ou passe para alguém do time.",
+      customer: "Juliana",
+      rows: [
+        { initials: "IA", name: "IA do Atenda", bg: "#2e1065", fg: "#d8b4fe" },
+        { initials: "VC", name: "Você", bg: "#14532d", fg: "#86efac" },
+        { initials: "CS", name: "Carla, do time", bg: "#7c2d12", fg: "#fdba74" },
+      ],
+      take: "Assumir",
+      transfer: "Transferir",
+    },
+    number: {
+      title: "Seu número de sempre.",
+      text: "Funciona no WhatsApp que você já usa. Você conecta lendo um QR code e seu número continua o mesmo.",
+      steps: ["Abra o WhatsApp no celular da empresa", "Leia o QR code", "WhatsApp conectado"],
+    },
+    /** Dois cards só de texto, da copy v7: entram numa terceira fila, no mesmo estilo. */
+    extras: [
       {
         title: "Horário marcado, se você trabalha com agenda.",
         text: "Pergunta o dia e o período, oferece até 3 horários, marca e remarca. Lembra a pessoa antes e pede confirmação.",
       },
       {
-        title: "Tudo o que a pessoa mandou fica guardado.",
-        text: "Fotos e documentos ficam na ficha dela.",
-      },
-      {
         title: "Você sabe quem precisa de você.",
         text: "Cada pedido de ajuda chega com quem chamou e o motivo.",
-      },
-      {
-        title: "Você vê o que ele fez.",
-        // Texto de reserva da copy v7: o painel do app não mostra "quanto chegou fora do horário" (ver relatório).
-        text: "Cada conversa guardada e os números do atendimento no painel.",
       },
     ],
   },
 
-  /** 6. Você no controle. */
-  control: {
-    label: "Você no controle",
-    lines: ["Só responde com o que você ensinou.", "Você ou sua equipe assume qualquer conversa quando quiser."],
-  },
-
-  /** 7. Planos. Preços e limites iguais ao `PLANS` do app (crm/lib/billing.ts). */
+  /** Planos aprovados em 2026-12-04. Mudou preço ou limite no app (crm/lib/billing.ts)? Muda aqui também. */
   plans: {
-    label: "Planos",
-    bridge: "Compare com o que vale um cliente novo para você.",
+    kicker: "Planos",
+    title: "Escolha pelo tamanho do seu atendimento.",
+    around: "Cerca de",
     perMonth: "/mês",
-    items: plans,
+    clientsUnit: "clientes por mês",
+    /** As barras são proporcionais ao maior plano (mesma escala nos três). */
+    scaleNote: "As barras usam a mesma escala nos três planos.",
+    under: [
+      "Todos os planos começam com 7 dias grátis, sem cartão.",
+      "Passou de 80% do mês, o Atenda avisa. Se a IA acabar o limite, ela para e o seu time segue atendendo.",
+      "Precisa de mais gente no time? Atendente a mais: R$ 67 por mês cada (do 4º extra em diante, R$ 47).",
+    ],
+    talk: { before: "Prefere conversar antes? ", link: "Fale com a gente.", message: "Oi! Vim pela página do Atenda e quero conversar antes de testar." },
+    items: [
+      {
+        name: "Essencial",
+        badge: "Para começar",
+        who: "Você atende sozinho ou com mais uma pessoa.",
+        price: 197,
+        clients: 400,
+        seats: 1,
+        seatsLabel: "atendente além de você",
+        rows: rows(false),
+        cta: "Testar grátis",
+      },
+      {
+        name: "Profissional",
+        badge: "Recomendado",
+        who: "Você tem uma pequena equipe atendendo junto.",
+        price: 347,
+        clients: 1000,
+        seats: 3,
+        seatsLabel: "atendentes além de você",
+        rows: rows(false),
+        highlight: true,
+        cta: "Testar grátis por 7 dias",
+      },
+      {
+        name: "Avançado",
+        badge: "Mais completo",
+        who: "Seu atendimento tem volume e uma equipe de verdade.",
+        price: 597,
+        clients: 3000,
+        seats: 6,
+        seatsLabel: "atendentes além de você",
+        rows: rows(true),
+        cta: "Testar grátis",
+      },
+    ] as AtendaPlan[],
   },
 
-  /** 8. Dúvidas: as seis novas primeiro, depois as de plano de antes, sem mudar. */
+  /** Dúvidas: as seis novas primeiro, depois as de plano de antes, sem mudar. */
   faq: {
-    label: "Dúvidas",
+    kicker: "Dúvidas",
+    title: "Perguntas frequentes.",
     items: [
       {
         q: "O cliente percebe que é automático?",
-        a: "Se perguntarem, ele diz que é um atendimento automático: não finge ser uma pessoa. O que ele vê é a resposta na hora.",
+        a: "Se perguntarem, ele diz que é o assistente da empresa: não finge ser uma pessoa. O que ele vê é a resposta na hora.",
       },
       {
         q: "E se ele responder errado?",
@@ -281,20 +336,12 @@ export const atenda = {
     ] as AtendaFaq[],
   },
 
-  /** 9. Fechamento. */
+  /** Fechamento. */
   final: {
     word: "Atenda",
     title: "Quando a próxima mensagem chegar fora do horário, quem vai responder?",
     cta: "Testar grátis por 7 dias",
-    micro: "Sem cartão. Cancela quando quiser.",
-  },
-
-  bridge: {
-    brand: "OBS",
-    kicker: "Além do atendimento",
-    title: "A sua operação precisa de um sistema do seu jeito?",
-    text: "Agenda, pedidos, estoque e financeiro desenhados para a sua empresa. É o que a OBS faz.",
-    cta: "Conhecer a OBS",
+    micro: "Sem cartão. Seu número de sempre.",
   },
 
   footer: {

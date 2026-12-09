@@ -7,14 +7,12 @@ import { PageShell } from "@/components/layout/PageShell";
 import { Hero } from "@/components/atenda/Hero";
 import { CallScene } from "@/components/atenda/CallScene";
 import { Calculator } from "@/components/atenda/Calculator";
-import { Week, Control } from "@/components/atenda/Week";
+import { Bento } from "@/components/atenda/Bento";
 import { Plans } from "@/components/atenda/Plans";
 import { Faq } from "@/components/atenda/Faq";
 import { Closing } from "@/components/atenda/Closing";
-import { Bridge } from "@/components/atenda/Bridge";
 import { AtendaFooter } from "@/components/atenda/Footer";
-import { AtendaCta } from "@/components/atenda/Links";
-import { Reveal, SectionHead } from "@/components/atenda/Reveal";
+import { SectionHead } from "@/components/atenda/Reveal";
 import "./atenda.css";
 
 export const metadata = pageMetadata({
@@ -24,7 +22,8 @@ export const metadata = pageMetadata({
 });
 
 export default function AtendaPage() {
-  const { call, start, calc, week, control, plans, faq } = atenda;
+  const { anchors, legacyAnchors, call, calc, bento, plans, faq } = atenda;
+  const [callLegacy, ...callAliases] = legacyAnchors.call;
   return (
     <>
       <PageShell scope="atd">
@@ -32,54 +31,44 @@ export default function AtendaPage() {
         <main id="main" className="atd-main">
           <Hero />
 
-          <section className="sec" aria-label={call.title}>
-            <SectionHead id="como-funciona" title={call.title} />
+          {/* Ids antigos (#te-chama, #ensina) seguem valendo e caem aqui, na seção mais próxima. */}
+          <section className="sec" id={callLegacy}>
+            {callAliases.map((id) => (
+              <span key={id} id={id} aria-hidden />
+            ))}
+            <SectionHead id={anchors.how} kicker={call.kicker} title={call.title} text={call.text} />
             <CallScene />
           </section>
 
           <section className="sec">
-            <SectionHead title={start.title} text={start.text} />
-            <Reveal className="start">
-              <AtendaCta variant="premium">
-                {start.cta} <span className="arr">&rarr;</span>
-              </AtendaCta>
-              <p className="micro">{start.micro}</p>
-            </Reveal>
-          </section>
-
-          <section className="sec">
             <div className="wrap2">
-              <SectionHead id="calculadora" title={calc.title} />
+              <SectionHead id={anchors.calc} title={calc.title} />
               <Calculator />
             </div>
           </section>
 
-          <section className="sec" aria-label={week.label}>
+          <section className="sec" id={anchors.more}>
             <div className="wrap2">
-              <Week />
+              <SectionHead kicker={bento.kicker} title={bento.title} />
+              <Bento />
             </div>
           </section>
 
-          <section className="sec sec-s" aria-label={control.label}>
+          <section className="sec" id={anchors.plans}>
             <div className="wrap2">
-              <Control />
-            </div>
-          </section>
-
-          <section className="sec" aria-label={plans.label}>
-            <div className="wrap2" id="planos">
+              <SectionHead kicker={plans.kicker} title={plans.title} />
               <Plans />
             </div>
           </section>
 
-          <section className="sec sec-s" aria-label={faq.label}>
-            <div className="wrap2" id="duvidas">
+          <section className="sec" id={anchors.faq}>
+            <div className="wrap2">
+              <SectionHead kicker={faq.kicker} title={faq.title} />
               <Faq />
             </div>
           </section>
 
           <Closing />
-          <Bridge />
         </main>
         <AtendaFooter />
       </PageShell>

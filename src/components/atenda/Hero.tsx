@@ -39,12 +39,9 @@ export function Hero() {
         <AtendaCta variant="premium">
           {hero.primaryCta} <span className="arr">&rarr;</span>
         </AtendaCta>
-        <a href="#calculadora" className="btn btn-outline">
+        <a href={`#${atenda.anchors.calc}`} className="btn btn-outline">
           {hero.calcLink} <span aria-hidden>&darr;</span>
         </a>
-      </div>
-      <div className="micro rise" style={rise(1.1)}>
-        {hero.micro}
       </div>
       <Compare />
     </header>
