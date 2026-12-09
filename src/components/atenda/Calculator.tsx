@@ -63,6 +63,7 @@ export function Calculator() {
     <Reveal className="glass calc">
       <div className="calc-in">
         <div className="calc-q">
+          <p className="calc-lead">{calc.lead}</p>
           <div className="cf">
             <label htmlFor={`${id}-people`}>{calc.q1}</label>
             <div className="row">
@@ -95,10 +96,14 @@ export function Calculator() {
 
           <div className="cf">
             <label htmlFor={`${id}-share`}>{calc.q2}</label>
+            <p className="help" id={`${id}-share-help`}>
+              {calc.q2Help}
+            </p>
             <div className="row">
               <input
                 id={`${id}-share`}
                 className="rng"
+                aria-describedby={`${id}-share-help`}
                 type="range"
                 min={MIN_SHARE}
                 max={MAX_SHARE}
@@ -159,7 +164,7 @@ export function Calculator() {
               <p key={s.href}>
                 {s.text}{" "}
                 <ExtLink href={s.href} className="src">
-                  {calc.sourceLabel} <span aria-hidden>{"↗"}</span>
+                  {s.name} <span aria-hidden>{"↗"}</span>
                 </ExtLink>
               </p>
             ))}

@@ -70,7 +70,7 @@ function PipelineTile() {
     >
       <h3>{p.title}</h3>
       <p>{p.text}</p>
-      <div className="viz">
+      <div className="viz fill">
         <div className="board" ref={board} role="img" aria-label={p.title}>
           {p.columns.map((col, i) => (
             <div key={col.name} className="col">
@@ -89,6 +89,7 @@ function PipelineTile() {
             </div>
           ))}
           <div className="kc mover" ref={mover}>
+            <em className={cn("ai-tag", moved && "show")}>{p.tag}</em>
             <b>{p.moving.name}</b>
             <span>{p.moving.note}</span>
           </div>

@@ -4,11 +4,10 @@ import { useRef, type CSSProperties } from "react";
 import { Check, X } from "lucide-react";
 import { atenda } from "@/content/atenda";
 import type { AtendaPlan } from "@/content/atenda";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/cn";
 import { CountUp } from "./CountUp";
-import { AtendaCta, ExtLink } from "./Links";
-import { Reveal, useRevealed } from "./Reveal";
+import { AtendaCta } from "./Links";
+import { useRevealed } from "./Reveal";
 
 const { plans } = atenda;
 
@@ -57,6 +56,7 @@ function PlanCard({ plan, index }: { plan: AtendaPlan; index: number }) {
           <li key={r.label} className={cn(!r.on && "no")}>
             <span className="ck">{r.on ? <Check aria-hidden strokeWidth={2.6} /> : <X aria-hidden strokeWidth={2.2} />}</span>
             {r.label}
+            {r.on ? null : <span className="sr-only"> ({plans.notIncluded})</span>}
           </li>
         ))}
       </ul>
@@ -69,26 +69,10 @@ function PlanCard({ plan, index }: { plan: AtendaPlan; index: number }) {
 
 export function Plans() {
   return (
-    <>
-      <div className="plans">
-        {plans.items.map((p, i) => (
-          <PlanCard key={p.name} plan={p} index={i} />
-        ))}
-      </div>
-      <Reveal as="p" className="scalenote">
-        {plans.scaleNote}
-      </Reveal>
-      <Reveal className="under">
-        {plans.under.map((t) => (
-          <p key={t}>{t}</p>
-        ))}
-        <p className="dim">
-          {plans.talk.before}
-          <ExtLink href={buildWhatsAppUrl(plans.talk.message)} className="under-link">
-            {plans.talk.link}
-          </ExtLink>
-        </p>
-      </Reveal>
-    </>
+    <div className="plans">
+      {plans.items.map((p, i) => (
+        <PlanCard key={p.name} plan={p} index={i} />
+      ))}
+    </div>
   );
 }

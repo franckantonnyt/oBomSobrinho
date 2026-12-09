@@ -92,7 +92,7 @@ function WaScreen({
   );
 }
 
-/** As duas conversas no mesmo relógio: a pergunta chega nas duas, e o fim de cada lado é o contraste.
+/** As duas conversas, uma depois da outra: a pergunta é a mesma e o fim de cada lado é o contraste.
  *  Em loop só enquanto visível; com movimento reduzido mostra os dois estados finais. */
 export function Compare() {
   const today = useThread();
@@ -104,35 +104,49 @@ export function Compare() {
   const ref = useLoopWhenVisible<HTMLDivElement>(async (wait, reduce) => {
     const [q, auto, again] = compare.today.messages;
     const [, offer, pick, done] = compare.withAtenda.messages;
-    // Tempos absolutos (ms) numa só linha do tempo, para os dois lados andarem juntos.
+    // Tempos absolutos (ms) numa só linha do tempo, em sequência: primeiro o lado "Sem o Atenda" termina,
+    // depois o "Com o Atenda" começa (no celular, empilhados, a ordem é a mesma: de cima para baixo).
     let t = 0;
     const at = async (ms: number) => {
       await wait(ms - t);
       t = ms;
     };
 
+    // Começa sempre do zero: com movimento reduzido o ciclo não limpa no fim, e voltar à tela não pode duplicar as mensagens.
+    today.clear();
+    withAtenda.clear();
+    setTyping(false);
+    setBadgeToday(false);
+    setBadgeWith(false);
+
+    // Sem o Atenda: a mensagem automática responde, o cliente insiste e fica no vazio.
     await at(700);
     today.push(q);
-    withAtenda.push(q);
     await at(1500);
-    today.push(auto); // a mensagem automática responde na hora
-    setTyping(true); // e o Atenda começa a escrever
+    today.push(auto);
     await at(2700);
+    today.push(again);
+    await at(3600);
+    setBadgeToday(true); // o painel escurece e o selo vermelho cai
+
+    // Com o Atenda: oferece horários e marca.
+    await at(5000);
+    withAtenda.push(q);
+    await at(5800);
+    setTyping(true);
+    await at(6800);
     setTyping(false);
     withAtenda.push(offer);
-    await at(3000);
-    today.push(again);
-    await at(3900);
+    await at(7800);
     withAtenda.push(pick);
-    await at(4400);
-    setBadgeToday(true); // o lado de hoje escurece e o selo vermelho cai
+    await at(8300);
     setTyping(true);
-    await at(5400);
+    await at(9300);
     setTyping(false);
     withAtenda.push(done);
-    await at(6000);
+    await at(9900);
     setBadgeWith(true);
-    await at(10500);
+    await at(14500);
     if (reduce) return;
     await Promise.all([today.fadeClear(wait), withAtenda.fadeClear(wait)]);
     setBadgeToday(false);

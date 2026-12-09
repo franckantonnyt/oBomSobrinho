@@ -1,4 +1,4 @@
-/** Página do Atenda (/atenda): toda a copy da página mora aqui. Texto da versão v7.1, aprovada em 2026-12-09.
+/** Página do Atenda (/atenda): toda a copy da página mora aqui. Texto da versão v7.2, aprovada em 2026-12-09.
  *  Nomes das pessoas das cenas são fictícios. Nunca travessão nos textos. */
 
 export type AtendaFaq = { q: string; a: string };
@@ -19,14 +19,14 @@ export type AtendaPlan = {
 
 export type AtendaMsg = { kind: "cli" | "ia" | "auto"; text: string; time: string };
 
-const TRANSFER = "Transferir conversas entre atendentes";
-const OBS_SETUP = "Montagem do agente com a OBS";
-const rows = (setup: boolean) => [
-  { label: TRANSFER, on: true },
-  { label: OBS_SETUP, on: setup },
+/** Linhas dos planos, como em `crm/lib/billing.ts`: transferir conversas só do Profissional em diante
+ *  (Essencial tem `atribuicao: false`); a montagem do agente pela OBS é só do Avançado. */
+const rows = (transfer: boolean, setup: boolean) => [
   { label: "IA que responde só com o que você ensinou", on: true },
   { label: "Pedido de ajuda com aviso no seu WhatsApp", on: true },
   { label: "Pipeline e Painel do atendimento", on: true },
+  { label: "Transferir conversas entre atendentes", on: transfer },
+  { label: "A OBS monta o agente junto com você", on: setup },
 ];
 
 export const atenda = {
@@ -74,8 +74,8 @@ export const atenda = {
     typing: "digitando...",
     field: "Mensagem",
     today: {
-      label: "Hoje",
-      aria: "Conversa de hoje: a mensagem automática responde e o cliente fica sem resposta até de manhã",
+      label: "Sem o Atenda",
+      aria: "Conversa sem o Atenda: a mensagem automática responde e o cliente fica sem resposta até de manhã",
       messages: [
         { kind: "cli", text: "Oi, vocês atendem amanhã cedo?", time: "21:12" },
         {
@@ -156,14 +156,16 @@ export const atenda = {
   calc: {
     title: "Quanto sua empresa pode estar deixando de faturar?",
     defaults: { people: 20, share: 5, ticket: 400 },
-    q1: "Quantas pessoas novas chamam no seu WhatsApp?",
+    lead: "Você consegue responder todo mundo que chama sua empresa?",
+    q1: "Quantas pessoas chamam sua empresa no WhatsApp por dia?",
     perDay: "por dia",
     less: "Menos uma pessoa por dia",
     more: "Mais uma pessoa por dia",
-    q2: "De cada 10 que chamam, quantas ficam só na mensagem automática?",
+    q2: "De cada 10 pessoas que chamam sua empresa, quantas ficam sem resposta?",
+    q2Help: "Quem só recebe a mensagem automática também conta.",
     /** Valor do controle deslizante, lido por quem usa leitor de tela. */
     shareValue: (n: number) => `${n} de 10`,
-    q3: "Quanto um cliente costuma gastar com você?",
+    q3: "Em média, quanto um cliente gasta na sua empresa?",
     result: {
       label: "Por ano, sua empresa pode estar deixando de faturar",
       month: (amount: string) => `${amount} por mês`,
@@ -178,23 +180,28 @@ export const atenda = {
     sources: [
       {
         text: "Nos EUA, 72% dos consumidores tendem a escolher a empresa que responde primeiro.",
+        // Nome como aparece na página da fonte ("the Moneypenny survey").
+        name: "Moneypenny",
         href: "https://www.moneypenny.com/us/resources/news/moneypenny-research-reveals-the-customer-caller-experience-gap",
       },
       {
         text: "No Brasil, 55% reclamam de resposta genérica que não resolve.",
+        // A matéria da Rádio Manchete Rio cita o "levantamento da Locaweb".
+        name: "Locaweb",
         href: "https://mancheterio.com.br/atendimento-por-robos-gera-frustracao-e-dificulta-solucao-de-problemas-no-brasil/",
       },
     ],
-    sourceLabel: "fonte",
   },
 
   /** Bento: Pipeline, Painel, Equipe, Seu número de sempre. */
   bento: {
     kicker: "Organização",
-    title: "E o resto do dia a dia, no lugar.",
+    title: "Enquanto ele atende, o resto se organiza sozinho.",
     pipeline: {
-      title: "Cada cliente no lugar certo.",
-      text: "O card do cliente anda no Pipeline conforme a conversa avança.",
+      title: "Ele qualifica cada cliente sozinho.",
+      text: "Pela conversa, ele move o card no Pipeline. Você só confere.",
+      /** Etiqueta no card enquanto ele anda. */
+      tag: "Movido pela IA",
       columns: [
         { name: "NOVO", cards: [{ name: "+55 (11) 95555-0104", note: "Veio pelo QR code" }] },
         { name: "QUALIFICADO", cards: [{ name: "Marcos Ribeiro", note: "Pacote de laser" }] },
@@ -248,14 +255,8 @@ export const atenda = {
     around: "Cerca de",
     perMonth: "/mês",
     clientsUnit: "clientes por mês",
-    /** As barras são proporcionais ao maior plano (mesma escala nos três). */
-    scaleNote: "As barras usam a mesma escala nos três planos.",
-    under: [
-      "Todos os planos começam com 7 dias grátis, sem cartão.",
-      "Passou de 80% do mês, o Atenda avisa. Se a IA acabar o limite, ela para e o seu time segue atendendo.",
-      "Precisa de mais gente no time? Atendente a mais: R$ 67 por mês cada (do 4º extra em diante, R$ 47).",
-    ],
-    talk: { before: "Prefere conversar antes? ", link: "Fale com a gente.", message: "Oi! Vim pela página do Atenda e quero conversar antes de testar." },
+    /** Dito só para leitor de tela, nas linhas apagadas. */
+    notIncluded: "não incluso",
     items: [
       {
         name: "Essencial",
@@ -265,7 +266,7 @@ export const atenda = {
         clients: 400,
         seats: 1,
         seatsLabel: "atendente além de você",
-        rows: rows(false),
+        rows: rows(false, false),
         cta: "Testar grátis",
       },
       {
@@ -276,7 +277,7 @@ export const atenda = {
         clients: 1000,
         seats: 3,
         seatsLabel: "atendentes além de você",
-        rows: rows(false),
+        rows: rows(true, false),
         highlight: true,
         cta: "Testar grátis por 7 dias",
       },
@@ -288,7 +289,7 @@ export const atenda = {
         clients: 3000,
         seats: 6,
         seatsLabel: "atendentes além de você",
-        rows: rows(true),
+        rows: rows(true, true),
         cta: "Testar grátis",
       },
     ] as AtendaPlan[],
