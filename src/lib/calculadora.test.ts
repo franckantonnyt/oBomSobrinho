@@ -126,6 +126,9 @@ describe("formatBRLShort (the big yearly number)", () => {
     expect(formatBRLShort(1200000)).toBe("R$ 1,2 milhão");
     expect(formatBRLShort(2000000)).toBe("R$ 2 milhões");
     expect(formatBRLShort(864000000)).toBe("R$ 864 milhões");
+    expect(formatBRLShort(1_000_000_000)).toBe("R$ 1 bilhão");
+    expect(formatBRLShort(2_500_000_000)).toBe("R$ 2,5 bilhões");
+    expect(formatBRLShort(1_080_000_000_000)).toBe("R$ 1,1 trilhão");
   });
 
   it("rolls 999,96 mil over to a million instead of '1.000 mil'", () => {

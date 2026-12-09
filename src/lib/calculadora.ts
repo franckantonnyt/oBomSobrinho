@@ -68,20 +68,29 @@ export function formatBRL(n: number): string {
   return `R$ ${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
 
-/** The big yearly number (singular up to 1,9 milhão, as is usual in pt-BR): "R$ 900", "R$ 432 mil", "R$ 86,4 mil", "R$ 1,2 milhão". One decimal at most. */
+/** Scales of the big yearly number, smallest first ("mil" has no plural). */
+const SCALES: { unit: number; one: string; many: string }[] = [
+  { unit: 1e3, one: "mil", many: "mil" },
+  { unit: 1e6, one: "milhão", many: "milhões" },
+  { unit: 1e9, one: "bilhão", many: "bilhões" },
+  { unit: 1e12, one: "trilhão", many: "trilhões" },
+];
+
+/** The big yearly number (singular up to 1,9 of a unit, as is usual in pt-BR): "R$ 900", "R$ 432 mil", "R$ 86,4 mil",
+ *  "R$ 1,2 milhão", "R$ 1,1 trilhão". One decimal at most, so it never grows past 16 characters. */
 export function formatBRLShort(n: number): string {
   if (n < 1000) return formatBRL(n);
-  let unit = 1000;
-  let tenths = roundDiv(n * 10, unit);
-  if (tenths >= 10_000) {
-    unit = 1_000_000;
-    tenths = roundDiv(n * 10, unit);
+  let i = 0;
+  let tenths = roundDiv(n * 10, SCALES[i].unit);
+  while (tenths >= 10_000 && i < SCALES.length - 1) {
+    i += 1;
+    tenths = roundDiv(n * 10, SCALES[i].unit);
   }
   const whole = Math.floor(tenths / 10);
   const dec = tenths % 10;
   const num = dec ? `${whole},${dec}` : String(whole);
-  if (unit === 1000) return `R$ ${num} mil`;
-  return `R$ ${num} ${tenths < 20 ? "milhão" : "milhões"}`;
+  const s = SCALES[i];
+  return `R$ ${num} ${tenths < 20 ? s.one : s.many}`;
 }
 
 /** Whole number within [1, max], or null (empty, not a number, zero or over the bound). */
