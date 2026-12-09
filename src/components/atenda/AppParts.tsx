@@ -1,63 +1,9 @@
-import Image from "next/image";
 import { memo, type CSSProperties, type ReactNode } from "react";
-import {
-  Bot,
-  Calendar,
-  Contact,
-  HandHelping,
-  LayoutDashboard,
-  MessagesSquare,
-  SquareKanban,
-  Users,
-} from "lucide-react";
 import { atenda } from "@/content/atenda";
 import type { ThreadItem } from "@/lib/useScene";
 import { cn } from "@/lib/cn";
 
 const { app } = atenda;
-
-const RAIL_ICONS: Record<string, typeof Bot> = {
-  Painel: LayoutDashboard,
-  Pedidos: HandHelping,
-  Conversas: MessagesSquare,
-  Agenda: Calendar,
-  Contatos: Contact,
-  Pipeline: SquareKanban,
-  Agente: Bot,
-  Equipe: Users,
-};
-
-/** Menu lateral do app (tela em Light). */
-export function Rail() {
-  return (
-    <aside className="pane rail">
-      <div className="brand">
-        <span className="brand-mark">
-          <Image src="/logos/logo-o-bom-sobrinho.png" alt="" width={48} height={48} />
-        </span>
-        {atenda.name}
-      </div>
-      {app.sections.map((sec) => (
-        <div key={sec.title}>
-          <small>{sec.title}</small>
-          {sec.items.map((label) => {
-            const Icon = RAIL_ICONS[label];
-            return (
-              <a key={label} className={cn(label === "Conversas" && "on")}>
-                <Icon aria-hidden />
-                {label}
-              </a>
-            );
-          })}
-        </div>
-      ))}
-      <div className="wa" style={{ marginTop: 60 }}>
-        <i />
-        {app.connected}
-      </div>
-    </aside>
-  );
-}
 
 export function ChatHead({
   initials,

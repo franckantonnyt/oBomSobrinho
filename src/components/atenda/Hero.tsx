@@ -1,7 +1,6 @@
 import { atenda } from "@/content/atenda";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { AtendaCta, ExtLink } from "./Links";
-import { AgendaScene } from "./AgendaScene";
+import { AtendaCta } from "./Links";
+import { Compare } from "./Compare";
 
 const { hero } = atenda;
 
@@ -32,26 +31,22 @@ const rise = (s: number) => ({ transitionDelay: `${s}s` });
 export function Hero() {
   return (
     <header className="hero">
-      <span className="eyebrow rise" style={rise(0.15)}>
-        <i />
-        {hero.eyebrow}
-      </span>
       <Headline />
-      <p className="sub rise" style={rise(0.75)}>
+      <p className="sub rise" style={rise(0.85)}>
         {hero.subtitle}
       </p>
-      <div className="ctas rise" style={rise(0.9)}>
+      <div className="ctas rise" style={rise(1)}>
         <AtendaCta variant="premium">
           {hero.primaryCta} <span className="arr">&rarr;</span>
         </AtendaCta>
-        <ExtLink href={buildWhatsAppUrl(hero.whatsappMessage)} className="btn btn-outline">
-          {hero.secondaryCta}
-        </ExtLink>
+        <a href="#calculadora" className="btn btn-outline">
+          {hero.calcLink} <span aria-hidden>&darr;</span>
+        </a>
       </div>
-      <div className="micro rise" style={rise(1)}>
+      <div className="micro rise" style={rise(1.1)}>
         {hero.micro}
       </div>
-      <AgendaScene />
+      <Compare />
     </header>
   );
 }

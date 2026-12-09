@@ -6,14 +6,15 @@ import { Navbar } from "@/components/layout/Navbar";
 import { PageShell } from "@/components/layout/PageShell";
 import { Hero } from "@/components/atenda/Hero";
 import { CallScene } from "@/components/atenda/CallScene";
-import { TeachScene } from "@/components/atenda/TeachScene";
-import { Bento } from "@/components/atenda/Bento";
+import { Calculator } from "@/components/atenda/Calculator";
+import { Week, Control } from "@/components/atenda/Week";
 import { Plans } from "@/components/atenda/Plans";
 import { Faq } from "@/components/atenda/Faq";
 import { Closing } from "@/components/atenda/Closing";
 import { Bridge } from "@/components/atenda/Bridge";
 import { AtendaFooter } from "@/components/atenda/Footer";
-import { SectionHead } from "@/components/atenda/Reveal";
+import { AtendaCta } from "@/components/atenda/Links";
+import { Reveal, SectionHead } from "@/components/atenda/Reveal";
 import "./atenda.css";
 
 export const metadata = pageMetadata({
@@ -23,7 +24,7 @@ export const metadata = pageMetadata({
 });
 
 export default function AtendaPage() {
-  const { call, teach, bento, plans, faq } = atenda;
+  const { call, start, calc, week, control, plans, faq } = atenda;
   return (
     <>
       <PageShell scope="atd">
@@ -31,35 +32,48 @@ export default function AtendaPage() {
         <main id="main" className="atd-main">
           <Hero />
 
-          <section className="sec" id="te-chama">
-            <SectionHead kicker={call.kicker} title={call.title} text={call.text} />
+          <section className="sec" aria-label={call.title}>
+            <SectionHead id="como-funciona" title={call.title} />
             <CallScene />
           </section>
 
-          <section className="sec" id="ensina">
+          <section className="sec">
+            <SectionHead title={start.title} text={start.text} />
+            <Reveal className="start">
+              <AtendaCta variant="premium">
+                {start.cta} <span className="arr">&rarr;</span>
+              </AtendaCta>
+              <p className="micro">{start.micro}</p>
+            </Reveal>
+          </section>
+
+          <section className="sec">
             <div className="wrap2">
-              <SectionHead kicker={teach.kicker} title={teach.title} text={teach.text} />
-              <TeachScene />
+              <SectionHead id="calculadora" title={calc.title} />
+              <Calculator />
             </div>
           </section>
 
-          <section className="sec" id="organiza">
+          <section className="sec" aria-label={week.label}>
             <div className="wrap2">
-              <SectionHead kicker={bento.kicker} title={bento.title} />
-              <Bento />
+              <Week />
             </div>
           </section>
 
-          <section className="sec" id="planos">
+          <section className="sec sec-s" aria-label={control.label}>
             <div className="wrap2">
-              <SectionHead kicker={plans.kicker} title={plans.title} />
+              <Control />
+            </div>
+          </section>
+
+          <section className="sec" aria-label={plans.label}>
+            <div className="wrap2" id="planos">
               <Plans />
             </div>
           </section>
 
-          <section className="sec" id="duvidas">
-            <div className="wrap2">
-              <SectionHead kicker={faq.kicker} title={faq.title} />
+          <section className="sec sec-s" aria-label={faq.label}>
+            <div className="wrap2" id="duvidas">
               <Faq />
             </div>
           </section>

@@ -12,26 +12,14 @@ export function Closing() {
       <div className="box">
         <div className="orb2" aria-hidden />
         <ParticleWord />
-        <h2>
-          {final.title.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </h2>
-        <p>{final.text}</p>
+        <h2>{final.title}</h2>
         <div className="cta-row">
           <AtendaCta variant="premium">
             {final.cta}
             <Rocket className="rk" strokeWidth={1.9} aria-hidden />
           </AtendaCta>
         </div>
-        <p className="fmeta">
-          {final.points.map((p, i) => (
-            <span key={p}>
-              {i > 0 && <i aria-hidden>·</i>}
-              {p}
-            </span>
-          ))}
-        </p>
+        <p className="fmeta">{final.micro}</p>
       </div>
     </Reveal>
   );

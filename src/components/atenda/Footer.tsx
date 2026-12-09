@@ -28,7 +28,7 @@ export function AtendaFooter() {
               <ExtLink href={atenda.privacyUrl}>{f.links.privacy}</ExtLink>
             </li>
             <li>
-              <ExtLink href={buildWhatsAppUrl(atenda.hero.whatsappMessage)}>{f.links.whatsapp}</ExtLink>
+              <ExtLink href={buildWhatsAppUrl(f.whatsappMessage)}>{f.links.whatsapp}</ExtLink>
             </li>
             <li>
               <ExtLink href={site.instagram}>{f.links.instagram}</ExtLink>

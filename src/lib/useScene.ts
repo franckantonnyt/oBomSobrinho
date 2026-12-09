@@ -75,8 +75,8 @@ export function useLoopWhenVisible<T extends HTMLElement>(
 }
 
 type Msg =
-  | { kind: "cli" | "ia"; text: string; time?: string; typing?: boolean }
-  | { kind: "sys"; tone: "amber" | "lilac" | "green"; text: string };
+  | { kind: "cli" | "ia" | "auto"; text: string; time?: string; typing?: boolean }
+  | { kind: "sys"; tone: "amber" | "green"; text: string };
 
 export type ThreadItem = Msg & { id: number };
 
@@ -91,7 +91,7 @@ export function useThread() {
     setItems((cur) => [...cur, { ...item, id }]);
     return id;
   }, []);
-  const update = useCallback((id: number, patch: Partial<Extract<ThreadItem, { kind: "cli" | "ia" }>>) => {
+  const update = useCallback((id: number, patch: Partial<Extract<ThreadItem, { kind: "cli" | "ia" | "auto" }>>) => {
     setItems((cur) => cur.map((i) => (i.id === id && i.kind !== "sys" ? { ...i, ...patch } : i)));
   }, []);
   const clear = useCallback(() => setItems([]), []);
@@ -120,30 +120,4 @@ export async function iaReplies(
   const id = thread.push({ kind: "ia", text: "", typing: true });
   await wait(thinkMs);
   thread.update(id, { text, typing: false, time });
-}
-
-/** A IA escreve letra a letra (cena do Conhecimento). */
-export async function iaTypes(
-  thread: ReturnType<typeof useThread>,
-  wait: Wait,
-  reduce: boolean,
-  text: string,
-  time: string,
-) {
-  const id = thread.push({ kind: "ia", text: "", typing: true });
-  await wait(1300);
-  if (reduce) {
-    thread.update(id, { text, typing: false, time });
-    return;
-  }
-  thread.update(id, { typing: false });
-  for (let i = 1; i <= text.length; i++) {
-    thread.update(id, { text: text.slice(0, i) });
-    const ch = text[i - 1];
-    let d = 18 + Math.random() * 18;
-    if (ch === ",") d += 120;
-    if (ch === "." || ch === "?" || ch === "!") d += 220;
-    await wait(d);
-  }
-  thread.update(id, { time });
 }

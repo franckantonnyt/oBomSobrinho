@@ -12,7 +12,7 @@ const { call } = atenda;
 type Phone = { notif: boolean; press: boolean; mob: boolean; typed: string; send: "idle" | "press" | "done" };
 const PHONE0: Phone = { notif: false, press: false, mob: false, typed: "", send: "idle" };
 
-/** "E te chama quando precisa": cena curta em 5 passos, e o visitante pode pular para um deles. */
+/** "Ele não inventa. Ele te chama.": cena curta em 5 passos, e o visitante pode pular para um deles. */
 export function CallScene() {
   const thread = useThread();
   const [step, setStep] = useState(0);
@@ -178,7 +178,6 @@ export function CallScene() {
               <div className="island" />
               <div className="lock" style={{ opacity: phone.mob ? 0 : 1, filter: phone.mob ? "blur(6px)" : "none" }}>
                 <div className="hour">{call.clock}</div>
-                <div className="lbl">{atenda.app.business}</div>
                 <div className={cn("notif", phone.notif && "show", phone.press && "press")}>
                   <div className="row">
                     <span className="ic">
@@ -232,7 +231,7 @@ export function CallScene() {
           </button>
         ))}
       </div>
-      <p className="hint2">{call.hint}</p>
+      <p className="fecho">{call.close}</p>
     </>
   );
 }

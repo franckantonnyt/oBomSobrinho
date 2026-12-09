@@ -1,52 +1,26 @@
-/** Página do Atenda (/atenda): toda a copy da página mora aqui.
- *  Negócio e pessoas das cenas são fictícios (Lume Estética, clínica de estética). */
+/** Página do Atenda (/atenda): toda a copy da página mora aqui. Texto da versão v7, aprovada em 2026-12-09.
+ *  Nomes das pessoas das cenas são fictícios. Nunca travessão nos textos. */
+
+import type { Period, Share } from "@/lib/calculadora";
 
 export type AtendaFaq = { q: string; a: string };
 
-export type AtendaConv = {
-  initials: string;
-  name: string;
-  time: string;
-  preview: string;
-  /** Cores do avatar (opcional). */
-  tone?: { bg: string; fg: string };
-  /** "Você:" em negrito antes do texto. */
-  mine?: boolean;
-};
-
-export type AtendaAgendaEvent = {
-  name: string;
-  /** "13:00 Limpeza". */
-  label: string;
-  /** Linha da grade: 0 = 13h. */
-  t: number;
-  /** Duração em horas. */
-  d: number;
-  color: string;
-};
-
 export type AtendaPlan = {
   name: string;
-  badge: string;
-  who: string;
   price: number;
-  clients: number;
-  seats: number;
-  seatsLabel: string;
-  /** Linhas que o plano não inclui aparecem apagadas. */
-  rows: { label: string; on: boolean }[];
+  /** "1 pessoa da equipe · até 400 conversas por mês". */
+  line: string;
   highlight?: boolean;
-  cta: string;
 };
 
-const TRANSFER = "Transferir conversas entre atendentes";
-const OBS_SETUP = "Montagem do agente com a OBS";
-const rows = (setup: boolean) => [
-  { label: TRANSFER, on: true },
-  { label: OBS_SETUP, on: setup },
-  { label: "IA que responde só com o que você ensinou", on: true },
-  { label: "Pedido de ajuda com aviso no seu WhatsApp", on: true },
-  { label: "Pipeline e Painel do atendimento", on: true },
+export type AtendaMsg = { kind: "cli" | "ia" | "auto"; text: string; time: string };
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+const plans: AtendaPlan[] = [
+  { name: "Essencial", price: 197, line: "1 pessoa da equipe · até 400 conversas por mês" },
+  { name: "Profissional", price: 347, line: "3 pessoas · até 1.000 conversas", highlight: true },
+  { name: "Avançado", price: 597, line: "6 pessoas · até 3.000 conversas" },
 ];
 
 export const atenda = {
@@ -59,9 +33,8 @@ export const atenda = {
 
   /** Menu do cabeçalho nesta página: só âncoras da própria página. */
   nav: [
-    { label: "Produto", href: "#produto" },
-    { label: "Pedidos de ajuda", href: "#te-chama" },
-    { label: "Agente", href: "#ensina" },
+    { label: "Como funciona", href: "#como-funciona" },
+    { label: "Calculadora", href: "#calculadora" },
     { label: "Planos", href: "#planos" },
     { label: "Dúvidas", href: "#duvidas" },
   ],
@@ -72,304 +45,229 @@ export const atenda = {
       "O Atenda atende, qualifica e organiza cada cliente do seu WhatsApp até a venda. Teste grátis por 7 dias, sem cartão e sem reunião.",
   },
 
+  /** 1. Primeira tela. */
   hero: {
-    eyebrow: "IA no seu WhatsApp",
-    titleLead: "A central inteligente do seu",
-    titleAccent: "WhatsApp.",
+    titleLead: "Não adianta atrair cliente se ele só recebe",
+    titleAccent: "mensagem automática.",
     subtitle:
-      "Atende, qualifica e organiza cada cliente até a venda. Você vê tudo o que ela responde e entra quando quiser.",
+      "O Atenda conduz a conversa e agenda horários com base no que você ensinou. O que não sabe, confirma com você antes de responder.",
     primaryCta: "Testar grátis por 7 dias",
-    secondaryCta: "Tirar dúvidas no WhatsApp",
-    whatsappMessage: "Oi! Vim pela página do Atenda e quero entender como funciona.",
-    micro: "7 dias grátis, sem cartão. Seu número de sempre.",
+    calcLink: "Ver quanto sua empresa pode estar deixando de faturar",
+    micro: "Sem cartão. Seu número de sempre.",
   },
 
-  /** Tela do app usada nas cenas (rótulos do menu lateral e dos campos). */
+  /** Os dois painéis lado a lado, logo abaixo do título. */
+  compare: {
+    caption: "A mensagem automática responde. Mas não atende.",
+    today: {
+      label: "Hoje",
+      aria: "Conversa de hoje: a mensagem automática responde e a pessoa fica esperando",
+      messages: [
+        { kind: "cli", text: "Oi, vocês atendem amanhã cedo?", time: "21:12" },
+        {
+          kind: "auto",
+          text: "Não estamos disponíveis no momento, mas responderemos assim que possível.",
+          time: "21:12 · automático",
+        },
+        { kind: "cli", text: "??", time: "22:30" },
+      ] as AtendaMsg[],
+      note: "Resposta de verdade: 8:40 do dia seguinte.",
+    },
+    withAtenda: {
+      label: "Com o Atenda",
+      aria: "Conversa com o Atenda: ele oferece horários e marca",
+      messages: [
+        { kind: "cli", text: "Oi, vocês atendem amanhã cedo?", time: "21:12" },
+        { kind: "ia", text: "Oi! Atendemos sim. Amanhã cedo tenho 8h, 9h ou 10h. Qual fica melhor?", time: "21:12" },
+        { kind: "cli", text: "9h", time: "21:13" },
+        { kind: "ia", text: "Marcado: amanhã às 9h. Te espero!", time: "21:13" },
+      ] as AtendaMsg[],
+    },
+  },
+
+  /** Tela do app usada na cena (rótulos dos campos). */
   app: {
-    business: "Lume Estética",
-    sections: [
-      { title: "ATENDIMENTO", items: ["Painel", "Pedidos", "Conversas", "Agenda"] },
-      { title: "RELACIONAMENTO", items: ["Contatos", "Pipeline"] },
-      { title: "CONFIGURAÇÃO", items: ["Agente", "Equipe"] },
-    ],
-    connected: "WhatsApp conectado",
-    conversations: "Conversas",
     aiOn: "IA ligada",
     composer: "Escreva uma mensagem",
     aiLabel: "IA",
   },
 
-  /** Cena 1: o cliente marca e a agenda recebe o horário. */
-  agendaScene: {
-    ariaLabel: "Demonstração: chega uma mensagem e a IA do Atenda responde",
-    groups: {
-      ai: "IA ATENDENDO",
-      waiting: "ESPERANDO VOCÊ",
-      team: "ASSUMIDAS PELO TIME",
-    },
-    pills: { all: "Todas", waiting: "Esperando 1", unanswered: "Sem resposta 1" },
-    newConv: {
-      initials: "MS",
-      name: "Mariana Souza",
-      phone: "+55 (11) 95555-0105",
-      preview: "Queria marcar uma limpeza de pele",
-      previewAi: "IA: Tem sim! Qual dia e período...",
-      now: "agora",
-    },
-    others: {
-      ai: [
-        { initials: "+55", name: "+55 (11) 95555-0104", time: "10:17", preview: "Olá, vim pelo QR code!" },
-      ],
-      waiting: [
-        {
-          initials: "AP",
-          name: "Ana Paula",
-          time: "09:40",
-          preview: "Qual o valor do laser?",
-          tone: { bg: "#fde7ef", fg: "#9d2457" },
-        },
-      ],
-      team: [
-        {
-          initials: "MR",
-          name: "Marcos Ribeiro",
-          time: "ontem",
-          preview: "Seu horário de sábado está confirmado.",
-          mine: true,
-          tone: { bg: "#e4f2e8", fg: "#1f6b3a" },
-        },
-      ],
-    } as Record<"ai" | "waiting" | "team", AtendaConv[]>,
-    wantLabel: "O CLIENTE QUER",
-    want: "Limpeza de pele",
-    scheduled: "Agendado",
-    toast: "Lembrete automático: quarta, 15h30",
-    aiMark: "Marcado pela IA",
-    script: {
-      m1: "Oi! Queria marcar uma limpeza de pele. Tem horário essa semana?",
-      a1: "Tem sim! Qual dia e período ficam melhor para você?",
-      m2: "Quinta à tarde.",
-      a2: "Na quinta à tarde tenho 14h, 15h30 ou 17h. Qual fica melhor?",
-      m3: "15h30!",
-      a3: "Pronto, Mariana! Quinta, 15h30, está marcado. Te mando um lembrete um dia antes.",
-    },
-    agenda: {
-      title: "Agenda",
-      range: "7 a 11 de dez.",
-      days: [
-        { dow: "SEG", n: 7 },
-        { dow: "TER", n: 8 },
-        { dow: "QUA", n: 9 },
-        { dow: "QUI", n: 10 },
-        { dow: "SEX", n: 11 },
-      ],
-      hours: ["13h", "14h", "15h", "16h", "17h"],
-      /** Eventos fixos por dia (0 = segunda). A quinta (3) recebe o horário marcado pela IA. */
-      events: [
-        [
-          { name: "Paula", label: "13:00 Limpeza", t: 0, d: 1, color: "#8b5cf6" },
-          { name: "Renata", label: "15:00 Drenagem", t: 2, d: 1, color: "#10b981" },
-        ],
-        [
-          { name: "Bruna", label: "14:00 Peeling", t: 1, d: 1, color: "#f59e0b" },
-          { name: "Lívia", label: "16:30 Limpeza", t: 3.5, d: 1, color: "#8b5cf6" },
-        ],
-        [
-          { name: "Carla", label: "13:30 Drenagem", t: 0.5, d: 1, color: "#10b981" },
-          { name: "Tânia", label: "16:00 Massagem", t: 3, d: 1, color: "#3b82f6" },
-        ],
-        [
-          { name: "Sofia", label: "13:00 Peeling", t: 0, d: 1, color: "#f59e0b" },
-          { name: "Rita", label: "16:30 Retorno", t: 3.5, d: 0.5, color: "#94a3b8" },
-        ],
-        [
-          { name: "Joana", label: "14:00 Massagem", t: 1, d: 1, color: "#3b82f6" },
-          { name: "Elisa", label: "17:00 Limpeza", t: 4, d: 1, color: "#8b5cf6" },
-        ],
-      ] as AtendaAgendaEvent[][],
-      free: [
-        { label: "14:00", t: 1 },
-        { label: "15:30", t: 2.5 },
-        { label: "17:00", t: 4 },
-      ],
-      booked: { name: "Mariana", label: "15:30 Limpeza de pele", t: 2.5, d: 1, color: "#8b5cf6" } as AtendaAgendaEvent,
-    },
-  },
-
-  /** Cena 2: "e te chama quando precisa". */
+  /** 2. A cena: o cliente pede urgência, o Atenda chama o dono e responde com a orientação dele. */
   call: {
-    kicker: "Pedidos de ajuda",
-    title: "E te chama quando precisa.",
-    text: "Quando a IA não sabe, ela não inventa. Avisa o cliente, abre um pedido e manda um aviso para o seu WhatsApp. Você orienta em uma frase e ela responde.",
-    ariaChat: "Demonstração: a IA pede ajuda, você orienta e ela responde",
+    title: "Ele não inventa. Ele te chama.",
+    close: "Ele responde o que sabe na hora. O que não sabe, confirma com você antes de responder.",
+    ariaChat: "Demonstração: o Atenda pede ajuda, você orienta e ele responde",
     ariaPhone: "Celular do dono recebendo o aviso",
     customer: { initials: "AP", name: "Ana Paula", phone: "+55 (11) 95555-0102", tone: { bg: "#fde7ef", fg: "#9d2457" } },
     clock: "14:02",
     notif: {
       app: "WhatsApp",
       now: "agora",
-      // Mesmo texto do aviso real (crm/lib/avisos.ts).
+      // Título igual ao do aviso real (crm/lib/avisos.ts).
       title: "A IA pediu sua ajuda",
-      body: "Ana Paula pediu o valor do pacote de depilação a laser.",
+      body: "Pedido: atendimento hoje, urgente.",
     },
     mob: {
       title: "Pedido de ajuda",
       who: "Ana Paula",
       now: "agora",
-      summary: "Pediu o valor do pacote de depilação a laser e quer começar este mês.",
-      tag: "Preço ou orçamento",
+      summary: "Pediu atendimento hoje, urgente.",
+      // Um dos rótulos reais de motivo do app (crm/lib/motivos.ts).
+      tag: "Urgência",
       label: "SUA ORIENTAÇÃO PARA A IA",
       send: "Enviar orientação",
       sent: "Orientação enviada",
     },
     script: {
-      question: "Quanto fica o pacote de depilação a laser? Queria começar este mês.",
-      holding: "Vou verificar esse valor com a equipe e já te retorno.",
-      guidance: "Diga que o valor sai na avaliação e ofereça um horário.",
-      answer: "O valor do pacote sai na avaliação, que é rápida. Quer que eu veja um horário para você?",
+      question: "Consegue me atender hoje ainda? É urgente.",
+      holding: "Vou ver com o responsável agora e já te falo.",
+      guidance: "Encaixa às 17h.",
+      answer: "Conseguimos às 17h. Pode ser?",
       opened: "PEDIDO DE AJUDA ABERTO",
       resolved: "PEDIDO RESOLVIDO",
     },
     steps: [
-      "O cliente pergunta.",
-      "A IA não sabe e abre um pedido.",
-      "O aviso chega no seu WhatsApp.",
-      "Você orienta em uma frase.",
-      "A IA responde o cliente.",
+      'O cliente: "Consegue me atender hoje ainda? É urgente."',
+      'O Atenda: "Vou ver com o responsável agora e já te falo."',
+      'Seu celular vibra: "Pediram sua ajuda: atendimento hoje, urgente."',
+      'Você responde numa frase: "Encaixa às 17h."',
+      'O cliente recebe: "Conseguimos às 17h. Pode ser?"',
     ],
-    hint: "Toque num passo para ver na hora.",
   },
 
-  /** Cena 3: ela só responde o que você ensinou. */
-  teach: {
-    kicker: "Agente e Conhecimento",
-    title: "Ela só responde o que você ensinou.",
-    text: "Você conta como a empresa funciona e envia os seus documentos. A IA responde com isso. O que não está ali, ela não inventa: pede ajuda para você.",
-    ariaKnow: "Tela do Conhecimento: detalhes do negócio e documentos",
-    ariaChat: "Conversa: a IA responde com o que aprendeu",
-    know: {
-      title: "Conhecimento",
-      sub: "O que a IA usa para responder.",
-      tabs: ["Detalhes do negócio", "Documentos"],
-      details: [
-        { k: "Empresa", v: "Lume Estética" },
-        { k: "Horário", v: "Seg a sex, 9h às 19h. Sábado, 9h às 13h." },
-        { k: "Endereço", v: "Rua das Flores, 120, Centro" },
-        { k: "Pagamento", v: "Pix, cartão e boleto" },
-      ],
-      docsTitle: "DOCUMENTOS",
-      readyDoc: { name: "Tabela de serviços.pdf", status: "Pronto para a IA usar", ok: "Pronto" },
-      newDoc: { name: "Tratamentos faciais.pdf", sending: "Enviando...", status: "Pronto para a IA usar", ok: "Pronto" },
-    },
-    customer: { initials: "RL", name: "Rafael Lima", phone: "+55 (11) 95555-0106", tone: { bg: "#e7eefc", fg: "#2b4c9b" } },
-    script: {
-      q1: "Vocês abrem no sábado?",
-      a1: "Abrimos sim! No sábado o horário é das 9h às 13h.",
-      q2: "Como funciona a limpeza de pele? Quanto tempo leva?",
-      consulted: "CONSULTOU TRATAMENTOS FACIAIS.PDF",
-      a2: "Leva cerca de 1 hora: higienização, extração e máscara calmante. Depois, o ideal é evitar sol forte por 2 dias.",
-    },
+  /** 3. Como começa. */
+  start: {
+    title: "Funciona no WhatsApp que você já usa.",
+    text: "Você conecta lendo um QR code. Seu número continua o mesmo.",
+    cta: "Testar grátis por 7 dias",
+    micro: "Sem cartão",
   },
 
-  /** Bento: Pipeline, Painel, Equipe, Seu número de sempre. */
-  bento: {
-    kicker: "Organização",
-    title: "E o resto do dia a dia, no lugar.",
-    pipeline: {
-      title: "Cada cliente no lugar certo.",
-      text: "O card do cliente anda no Pipeline conforme a conversa avança.",
-      columns: [
-        { name: "NOVO", cards: [{ name: "+55 (11) 95555-0104", note: "Veio pelo QR code" }] },
-        { name: "QUALIFICADO", cards: [{ name: "Marcos Ribeiro", note: "Pacote de laser" }] },
-        { name: "AGUARDANDO", cards: [{ name: "Ana Paula", note: "Valor do laser" }] },
-        { name: "FECHADO", cards: [{ name: "Carla Souza", note: "Drenagem" }] },
-      ],
-      moving: { name: "Juliana Costa", note: "Peeling" },
+  /** 4. Calculadora. A conta mora em `lib/calculadora.ts`; aqui só os textos. */
+  calc: {
+    title: "Quanto sua empresa pode estar deixando de faturar?",
+    defaults: { people: 20, period: "day" as Period, share: "half" as Share, ticket: 400 },
+    q1: "Quantas pessoas novas chamam no seu WhatsApp?",
+    periods: [
+      { key: "day", label: "por dia" },
+      { key: "week", label: "por semana" },
+      { key: "month", label: "por mês" },
+    ] as { key: Period; label: string }[],
+    q2: "Em média, quantas ficam só na mensagem automática ou sem resposta na hora?",
+    shares: [
+      { key: "few", label: "poucas" },
+      { key: "half", label: "metade" },
+      { key: "most", label: "a maioria" },
+    ] as { key: Share; label: string }[],
+    q3: "Quanto vale um cliente novo para você, em média?",
+    result: {
+      lead: "Pela sua conta, sua empresa pode estar deixando de faturar",
+      month: (low: string, high: string) => (low === high ? `cerca de ${low} por mês` : `entre ${low} e ${high} por mês`),
+      clients: (low: number, high: number) =>
+        low === high
+          ? `${low} ${plural(low, "cliente que pode ter fechado", "clientes que podem ter fechado")} em outro lugar`
+          : `de ${low} a ${high} clientes que podem ter fechado em outro lugar`,
+      yearLabel: "No ano",
+      year: (low: string, high: string) => (low === high ? `cerca de ${low}` : `entre ${low} e ${high}`),
+      costLabel: "O Atenda custa",
+      cost: (price: string) => `a partir de ${price} por mês`,
+      cta: "Testar grátis por 7 dias",
+      disclaimer: "Estimativa com os seus números, não promessa.",
     },
-    panel: {
-      title: "Você sabe o que aconteceu.",
-      text: "O Painel mostra o que a IA resolveu, até fora do horário.",
-      // Número fictício, só para a cena.
-      value: 214,
-      label: "mensagens respondidas fora do horário neste mês",
-      bars: [35, 52, 44, 68, 58, 80, 100],
+    /** Avisos de campo (texto de interface, não da copy v7). */
+    hints: {
+      people: "Digite um número inteiro, de 1 a 10.000.",
+      ticket: "Digite um valor de R$ 1 a R$ 1.000.000.",
+      waiting: "Preencha as três perguntas para ver a estimativa.",
+      tooFew: "Com tão poucas pessoas, a estimativa fica abaixo de 1 cliente por mês.",
     },
-    team: {
-      title: "Você entra quando quiser.",
-      text: "Assuma a conversa ou passe para alguém do time.",
-      customer: "Juliana",
-      rows: [
-        { initials: "IA", name: "IA do Atenda", bg: "#2e1065", fg: "#d8b4fe" },
-        { initials: "VC", name: "Você", bg: "#14532d", fg: "#86efac" },
-        { initials: "CS", name: "Carla, do time", bg: "#7c2d12", fg: "#fdba74" },
-      ],
-      take: "Assumir",
-      transfer: "Transferir",
-    },
-    number: {
-      title: "Seu número de sempre.",
-      text: "Você conecta o WhatsApp que a empresa já usa, lendo um QR code. Sem trocar de número.",
-      steps: ["Abra o WhatsApp no celular da empresa", "Leia o QR code", "WhatsApp conectado"],
+    sources: [
+      {
+        text: "Nos EUA, 72% dos consumidores tendem a escolher a empresa que responde primeiro.",
+        href: "https://www.moneypenny.com/us/resources/news/moneypenny-research-reveals-the-customer-caller-experience-gap",
+      },
+      {
+        text: "No Brasil, 55% reclamam de resposta genérica que não resolve.",
+        href: "https://mancheterio.com.br/atendimento-por-robos-gera-frustracao-e-dificulta-solucao-de-problemas-no-brasil/",
+      },
+    ],
+    sourceLabel: "fonte",
+    how: {
+      summary: "Como a conta é feita",
+      text: "Pessoas novas que chamam no mês × parte que só recebe a mensagem automática (poucas = 25%, metade = 50%, a maioria = 75%) × valor de um cliente novo. A conta considera que, de cada 10 pessoas que só recebem a mensagem automática, de 2 a 4 compram em outro lugar. É uma estimativa com os seus números, não uma promessa.",
     },
   },
 
-  /** Planos aprovados em 2026-12-04. Mudou preço ou limite no app? Muda aqui também. */
+  /** 5. O que muda na sua semana. */
+  week: {
+    label: "O que muda na sua semana",
+    cards: [
+      {
+        title: "Ninguém sem resposta.",
+        text: "Responde na hora, de noite e no fim de semana, e entende áudio.",
+      },
+      {
+        title: "Horário marcado, se você trabalha com agenda.",
+        text: "Pergunta o dia e o período, oferece até 3 horários, marca e remarca. Lembra a pessoa antes e pede confirmação.",
+      },
+      {
+        title: "Tudo o que a pessoa mandou fica guardado.",
+        text: "Fotos e documentos ficam na ficha dela.",
+      },
+      {
+        title: "Você sabe quem precisa de você.",
+        text: "Cada pedido de ajuda chega com quem chamou e o motivo.",
+      },
+      {
+        title: "Você vê o que ele fez.",
+        // Texto de reserva da copy v7: o painel do app não mostra "quanto chegou fora do horário" (ver relatório).
+        text: "Cada conversa guardada e os números do atendimento no painel.",
+      },
+    ],
+  },
+
+  /** 6. Você no controle. */
+  control: {
+    label: "Você no controle",
+    lines: ["Só responde com o que você ensinou.", "Você ou sua equipe assume qualquer conversa quando quiser."],
+  },
+
+  /** 7. Planos. Preços e limites iguais ao `PLANS` do app (crm/lib/billing.ts). */
   plans: {
-    kicker: "Planos",
-    title: "Escolha pelo tamanho do seu atendimento.",
-    around: "Cerca de",
+    label: "Planos",
+    bridge: "Compare com o que vale um cliente novo para você.",
     perMonth: "/mês",
-    clientsUnit: "clientes por mês",
-    /** As barras são proporcionais ao maior plano (mesma escala nos três). */
-    scaleNote: "As barras usam a mesma escala nos três planos.",
-    under: [
-      "Todos os planos começam com 7 dias grátis, sem cartão.",
-      "Passou de 80% do mês, o Atenda avisa. Se a IA acabar o limite, ela para e o seu time segue atendendo.",
-      "Precisa de mais gente no time? Atendente a mais: R$ 67 por mês cada (do 4º extra em diante, R$ 47).",
-    ],
-    talk: { before: "Prefere conversar antes? ", link: "Fale com a gente.", message: "Oi! Vim pela página do Atenda e quero conversar antes de testar." },
-    items: [
-      {
-        name: "Essencial",
-        badge: "Para começar",
-        who: "Você atende sozinho ou com mais uma pessoa.",
-        price: 197,
-        clients: 400,
-        seats: 1,
-        seatsLabel: "atendente além de você",
-        rows: rows(false),
-        cta: "Testar grátis",
-      },
-      {
-        name: "Profissional",
-        badge: "Recomendado",
-        who: "Você tem uma pequena equipe atendendo junto.",
-        price: 347,
-        clients: 1000,
-        seats: 3,
-        seatsLabel: "atendentes além de você",
-        rows: rows(false),
-        highlight: true,
-        cta: "Testar grátis por 7 dias",
-      },
-      {
-        name: "Avançado",
-        badge: "Mais completo",
-        who: "Seu atendimento tem volume e uma equipe de verdade.",
-        price: 597,
-        clients: 3000,
-        seats: 6,
-        seatsLabel: "atendentes além de você",
-        rows: rows(true),
-        cta: "Testar grátis",
-      },
-    ] as AtendaPlan[],
+    items: plans,
   },
 
+  /** 8. Dúvidas: as seis novas primeiro, depois as de plano de antes, sem mudar. */
   faq: {
-    kicker: "Dúvidas",
-    title: "Perguntas frequentes.",
+    label: "Dúvidas",
     items: [
+      {
+        q: "O cliente percebe que é automático?",
+        a: "Se perguntarem, ele diz que é um atendimento automático: não finge ser uma pessoa. O que ele vê é a resposta na hora.",
+      },
+      {
+        q: "E se ele responder errado?",
+        a: "Ele só fala o que você ensinou. O que não sabe, confirma com você antes de responder.",
+      },
+      {
+        q: "Já tenho mensagem automática ou robô de menu. Muda o quê?",
+        a: "A mensagem automática pede para esperar e o robô de menu pede um número. O Atenda entende o que a pessoa escreveu, até em áudio, e responde.",
+      },
+      {
+        q: "Funciona no meu tipo de negócio?",
+        a: "Se você atende pelo WhatsApp, sim: ele responde com o que você ensinar (serviços, horários, endereço).",
+      },
+      {
+        q: "Meu número corre risco?",
+        a: "É o seu número de sempre, conectado por QR code, como no WhatsApp Web. O Atenda só responde quem te chamou: não faz disparo em massa.",
+      },
+      {
+        q: "Quanto tempo até funcionar?",
+        a: "São 4 passos. O último, conectar o WhatsApp, é feito pelo computador lendo o QR code.",
+      },
       {
         q: "Quanto custa um atendente a mais?",
         a: "R$ 67 por mês cada, do primeiro ao terceiro além do seu plano. A partir do quarto, R$ 47.",
@@ -380,31 +278,15 @@ export const atenda = {
       },
       { q: "Posso trocar de plano?", a: "Pode, pelo Perfil. Se descer de plano, ninguém da sua equipe é removido." },
       { q: "Posso cancelar quando quiser?", a: "Pode. Você continua usando até o fim do período já pago." },
-      {
-        q: "Preciso trocar meu número de WhatsApp?",
-        a: "Não. Você conecta o número que a sua empresa já usa, lendo um QR code.",
-      },
-      {
-        q: "E se a IA não souber responder?",
-        a: "Ela não inventa. Responde que vai verificar, abre um pedido para o seu time e segue atendendo enquanto isso.",
-      },
-      {
-        q: "Posso assumir uma conversa?",
-        a: "Pode. É só escrever na conversa pelo Atenda: a IA para de responder e a conversa fica com você.",
-      },
-      {
-        q: "Preciso de reunião para começar?",
-        a: "Não. Você cria a conta, conecta o WhatsApp e testa por 7 dias, sem cartão.",
-      },
     ] as AtendaFaq[],
   },
 
+  /** 9. Fechamento. */
   final: {
     word: "Atenda",
-    title: ["Teste grátis por 7 dias.", "Sem reunião, sem cartão."],
-    text: "Você vê tudo o que a IA responde e assume a conversa quando quiser.",
-    points: ["Seu número de sempre", "Você vê tudo o que a IA responde"],
+    title: "Quando a próxima mensagem chegar fora do horário, quem vai responder?",
     cta: "Testar grátis por 7 dias",
+    micro: "Sem cartão. Cancela quando quiser.",
   },
 
   bridge: {
@@ -419,6 +301,7 @@ export const atenda = {
     homeLabel: "Atenda, início",
     product: "um produto da OBS",
     links: { terms: "Termos de Uso", privacy: "Política de Privacidade", whatsapp: "WhatsApp", instagram: "Instagram" },
+    whatsappMessage: "Oi! Vim pela página do Atenda e quero entender como funciona.",
     siteLabel: "obomsobrinho.com.br",
   },
 };
