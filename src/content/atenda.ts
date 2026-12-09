@@ -63,7 +63,7 @@ export const atenda = {
     subtitle:
       "O Atenda conduz a conversa e agenda horários com base no que você ensinou. O que não sabe, confirma com você antes de responder.",
     primaryCta: "Testar grátis por 7 dias",
-    calcLink: "Ver quanto sua empresa pode estar deixando de faturar",
+    calcLink: "Veja quanto você pode estar deixando de faturar",
   },
 
   /** Os dois celulares lado a lado, logo abaixo do título. Conversa ilustrativa. */
