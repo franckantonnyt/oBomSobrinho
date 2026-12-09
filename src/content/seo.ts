@@ -17,10 +17,10 @@ export const seo = {
 
   atenda: {
     og: {
-      alt: "Atenda: a central inteligente do seu WhatsApp, um produto da OBS",
+      alt: "Atenda: a mensagem automática responde, mas não atende, um produto da OBS",
       kicker: "Atenda · um produto da OBS",
-      lead: "A central inteligente do seu",
-      accent: "WhatsApp.",
+      lead: "A mensagem automática responde.",
+      accent: "Mas não atende.",
       footnote: "Teste grátis por 7 dias, sem cartão e sem reunião",
     },
   },
