@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useId, useState, type ChangeEvent, type CSSProperties } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
+import { animate, useReducedMotion } from "framer-motion";
 import { atenda } from "@/content/atenda";
 import {
   MAX_SHARE,
@@ -34,20 +35,40 @@ function Money({ text }: { text: string }) {
   );
 }
 
-/** Tamanho do valor grande: textos mais longos usam fonte menor, para o cartão nunca mudar de tamanho. */
-const sizeTier = (text: string) => (text.length <= 10 ? "l" : text.length <= 13 ? "m" : "s");
+/** Número que acompanha `target` com uma transição curta, partindo de onde ele está agora: uma mudança no meio do
+ *  caminho continua dali, sem recomeçar do zero. Com movimento reduzido, troca na hora. */
+function useTweened(target: number | null) {
+  const reduce = useReducedMotion();
+  const [shown, setShown] = useState(target ?? 0);
+  const at = useRef(target ?? 0);
+  useEffect(() => {
+    if (target === null) return;
+    if (reduce) {
+      at.current = target;
+      setShown(target);
+      return;
+    }
+    const run = animate(at.current, target, {
+      duration: 0.5,
+      ease: "easeOut",
+      onUpdate: (v) => {
+        at.current = v;
+        setShown(v);
+      },
+    });
+    return () => run.stop();
+  }, [target, reduce]);
+  return Math.round(shown);
+}
 
 /** Calculadora de quanto a empresa pode estar deixando de faturar. Conta em `lib/calculadora.ts`. */
 export function Calculator() {
   const id = useId();
   const d = calc.defaults;
   const [people, setPeople] = useState(String(d.people));
-  const [share, setShare] = useState(d.share);
-  // Enquanto arrasta, o controle segue o ponteiro sem encaixar (valor contínuo); a conta e o texto usam o inteiro
-  // arredondado, e ao soltar o controle assenta nele.
-  const [drag, setDrag] = useState<number | null>(null);
-  const shownShare = drag ?? share;
-  const nudgeShare = (delta: number) => setShare((v) => Math.min(MAX_SHARE, Math.max(MIN_SHARE, v + delta)));
+  // O controle guarda a posição exata (sem encaixar, nem ao soltar); o texto e a conta usam o inteiro arredondado.
+  const [pos, setPos] = useState<number>(d.share);
+  const share = Math.round(pos);
   const [ticket, setTicket] = useState(maskTicket(String(d.ticket)));
   // A máscara reescreve o campo e o navegador leva o cursor para o fim: devolvemos o cursor para ao lado do mesmo
   // dígito no quadro seguinte (vale também quando a tecla digitada é recusada e o valor não muda).
@@ -66,6 +87,8 @@ export function Calculator() {
   const peopleBad = peopleN === null;
   const ticketBad = ticketN === null;
   const est = peopleN !== null && ticketN !== null ? estimateLoss({ people: peopleN, share, ticket: ticketN }) : null;
+  const year = useTweened(est?.year ?? null);
+  const month = useTweened(est?.month ?? null);
 
   return (
     <Reveal className="glass calc">
@@ -116,26 +139,18 @@ export function Calculator() {
                 min={MIN_SHARE}
                 max={MAX_SHARE}
                 step="any"
-                value={shownShare}
+                value={pos}
                 aria-valuetext={calc.shareValue(share)}
-                style={{ "--p": `${((shownShare - MIN_SHARE) / (MAX_SHARE - MIN_SHARE)) * 100}%` } as CSSProperties}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  setDrag(v);
-                  setShare(Math.round(v));
-                }}
-                onPointerUp={() => setDrag(null)}
-                onPointerCancel={() => setDrag(null)}
-                onBlur={() => setDrag(null)}
+                style={{ "--f": (pos - MIN_SHARE) / (MAX_SHARE - MIN_SHARE) } as CSSProperties}
+                onChange={(e) => setPos(Number(e.target.value))}
                 onKeyDown={(e) => {
                   // Teclado: de 1 em 1 (sem o passo "any", o navegador escolheria o tamanho do passo).
                   const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
-                  if (delta !== undefined) nudgeShare(delta);
-                  else if (e.key === "Home") setShare(MIN_SHARE);
-                  else if (e.key === "End") setShare(MAX_SHARE);
+                  if (delta !== undefined) setPos(Math.min(MAX_SHARE, Math.max(MIN_SHARE, share + delta)));
+                  else if (e.key === "Home") setPos(MIN_SHARE);
+                  else if (e.key === "End") setPos(MAX_SHARE);
                   else return;
                   e.preventDefault();
-                  setDrag(null);
                 }}
               />
               <output className="rng-val" htmlFor={`${id}-share`}>
@@ -170,11 +185,15 @@ export function Calculator() {
             {est ? (
               <>
                 <p className="lead">{txt.label}</p>
-                <p className="big" data-len={sizeTier(formatBRLShort(est.year))}>
-                  <Money text={formatBRLShort(est.year)} />
+                {/* Os números animados ficam fora da leitura de tela; ela recebe só o valor final, uma vez. */}
+                <p className="big" aria-hidden>
+                  <Money text={formatBRLShort(year)} />
                 </p>
-                <p className="mo">
-                  <Money text={txt.month(formatBRL(est.month))} />
+                <p className="mo" aria-hidden>
+                  <Money text={txt.month(formatBRL(month))} />
+                </p>
+                <p className="sr-only">
+                  {formatBRLShort(est.year)}. {txt.month(formatBRL(est.month))}
                 </p>
               </>
             ) : (
